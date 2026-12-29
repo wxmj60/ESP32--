@@ -1,0 +1,30 @@
+# PlatformIO build artifacts
+.pio/
+.pioenvs/
+.piolibdeps/
+*.elf
+*.bin
+
+# IDE / OS
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+Thumbs.db
+
+# Local WiFi credentials - NEVER commit
+secrets.h
+
+# Serial frame dumps / raw RGB565 buffers
+*.rgb
+*.raw
+
+# Temporary diagnostic images in project root
+compare_resample.png
+diag_*.png
+overlay_*.png
+preview_*.png
+export_*.png
+
+# Keep curated images under docs/images/
+!docs/images/*.png
