@@ -6,6 +6,8 @@
 ![中国区域实际导出帧](docs/images/export_region.png)
 ![实际推屏帧（含时间条）](docs/images/export_screen.png)
 
+> 本仓库同时收录另一个 ESP32-S3 项目：[ESP32 Print USB2Wireless 无线打印桥（DJ2130）](esp32-print-bridge/README.md) — ESP-IDF 固件、Android/PC 客户端与 V1.0–V1.2.2 发布包，见 [`esp32-print-bridge/ARCHIVE.md`](esp32-print-bridge/ARCHIVE.md)。
+
 ---
 
 ## 特性一览

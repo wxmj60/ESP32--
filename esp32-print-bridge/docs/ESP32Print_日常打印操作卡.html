@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 无线打印机 · 日常打印操作卡（A4 单页）</title>
+<style>
+  :root{
+    --ink:#1c2530; --ink2:#44536a; --ink3:#6b7a8c;
+    --line:#dbe3ec; --blue:#1d6fd0; --blue-d:#123a6b; --blue-l:#eaf2fd;
+    --red:#c0392b; --red-l:#fdecea; --green:#0f7a54; --green-l:#e8f6ef;
+    --amber:#a56600; --amber-l:#fff4e0;
+    --mono:Consolas,"SF Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  @page{size:A4 portrait;margin:8mm 9mm 7mm}
+  html,body{margin:0;padding:0;background:#eef2f7;color:var(--ink);
+    font:10pt/1.5 "Microsoft YaHei","PingFang SC",-apple-system,"Segoe UI",sans-serif;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{max-width:210mm;margin:16px auto;padding:12mm 11mm 9mm;background:#fff;
+    box-shadow:0 6px 26px rgba(20,50,90,.13);border-radius:6px}
+  button.print{position:fixed;right:18px;top:18px;z-index:9;border:0;border-radius:8px;
+    background:var(--blue);color:#fff;padding:10px 16px;font-size:13px;cursor:pointer;
+    box-shadow:0 3px 12px rgba(29,111,208,.3)}
+  button.print:hover{background:var(--blue-d)}
+  header{display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:2.5px solid var(--blue);padding-bottom:7px;margin-bottom:9px}
+  header h1{margin:0;font-size:19pt;letter-spacing:.5px;color:var(--blue-d)}
+  header .sub{margin:3px 0 0;font-size:9pt;color:var(--ink3)}
+  header .badge{text-align:right;font-size:8.5pt;color:var(--ink3);line-height:1.6;white-space:nowrap}
+  header .badge b{color:var(--blue-d);font-family:var(--mono)}
+  .warn{border:1.5px solid var(--red);background:var(--red-l);border-radius:6px;
+    padding:8px 11px;margin:0 0 10px;font-size:9.6pt}
+  .warn .t{font-size:11pt;font-weight:700;color:var(--red);margin-bottom:3px}
+  .warn b.ok{color:var(--green)}
+  .grid{display:grid;grid-template-columns:1.06fr .94fr;gap:11px}
+  .col{min-width:0}
+  h2{font-size:10.6pt;margin:0 0 5px;padding:3px 0 3px 8px;
+    border-left:4px solid var(--blue);background:var(--blue-l);color:var(--blue-d)}
+  h2 .n{font-family:var(--mono);margin-right:6px}
+  .sec{margin-bottom:9px}
+  ol,ul{margin:4px 0 5px;padding-left:17px}
+  li{margin:2.5px 0}
+  li b{color:var(--blue-d)}
+  .step{background:var(--green-l);border:1px solid #bfe3d1;border-radius:5px;
+    padding:6px 8px;margin:5px 0;font-size:9.4pt}
+  .step .h{font-weight:700;color:var(--green);margin-bottom:2px}
+  .step .alt{color:var(--ink3);font-size:8.8pt;margin-top:3px}
+  .addr{margin:3px 0;padding:3px 6px;background:#fff;border:1px dashed #b9d3ee;border-radius:4px}
+  code{font-family:var(--mono);font-size:8.9pt;background:#f1f4f8;
+    padding:1px 4px;border-radius:3px;color:#1b4f8a;word-break:break-all}
+  table{width:100%;border-collapse:collapse;font-size:9.1pt;margin:4px 0}
+  th{background:#f2f6fb;color:var(--ink2);text-align:left;font-weight:600;
+    padding:4px 6px;border:1px solid var(--line)}
+  td{padding:4px 6px;border:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+  tr:nth-child(even) td{background:#fbfcfe}
+  .ok{color:var(--green);font-weight:700}
+  .bad{color:var(--red);font-weight:700}
+  .mini{font-size:8.6pt;color:var(--ink3);margin:3px 0 0}
+  .dont{border:1px solid #e6cfa0;background:var(--amber-l);border-radius:6px;
+    padding:7px 10px;margin-top:9px;font-size:9.1pt}
+  .dont .t{font-weight:700;color:var(--amber);margin-bottom:2px}
+  .dont ul{margin:2px 0 0;padding-left:17px}
+  .admin{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);
+    font-size:8.4pt;color:var(--ink3);display:flex;justify-content:space-between;gap:12px}
+  .admin b{color:var(--ink2)}
+  footer{margin-top:7px;padding-top:5px;border-top:1px solid var(--line);
+    font-size:8.2pt;color:var(--ink3);display:flex;justify-content:space-between}
+  @media(max-width:720px){
+    .page{margin:0;padding:16px 14px 24px;border-radius:0;box-shadow:none}
+    .grid{grid-template-columns:1fr}
+    header{flex-wrap:wrap} header .badge{text-align:left}
+    button.print{position:static;margin:0 0 10px}
+  }
+  @media print{
+    html,body{background:#fff;font-size:9pt;line-height:1.36}
+    .page{max-width:none;margin:0;padding:0;box-shadow:none;border-radius:0}
+    button.print{display:none}
+    header{padding-bottom:5px;margin-bottom:6px}
+    header h1{font-size:16pt} header .sub{font-size:8.2pt} header .badge{font-size:7.8pt}
+    .warn{padding:6px 9px;margin-bottom:7px;font-size:8.9pt}
+    .warn .t{font-size:9.8pt;margin-bottom:1px}
+    .grid{gap:8px}
+    h2{font-size:9.6pt;padding:2px 0 2px 7px;margin-bottom:3px}
+    .sec{margin-bottom:6px}
+    ol,ul{margin:2px 0 3px} li{margin:1.5px 0}
+    .step{padding:4px 7px;margin:3px 0;font-size:8.8pt}
+    .step .alt{font-size:8.1pt;margin-top:1px}
+    .addr{margin:2px 0;padding:2px 5px}
+    table{font-size:8.5pt;margin:2px 0}
+    th,td{padding:2.5px 5px}
+    .mini{font-size:7.9pt;margin:2px 0 4px}
+    code{font-size:8.2pt}
+    .dont{padding:5px 8px;margin-top:6px;font-size:8.5pt}
+    .admin{margin-top:5px;padding-top:4px;font-size:7.8pt}
+    footer{margin-top:5px;padding-top:3px;font-size:7.6pt}
+    .sec{break-inside:avoid} .step,.warn,.dont,table{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<button class="print" onclick="window.print()">打印本卡（A4）</button>
+<div class="page">
+
+<header>
+  <div>
+    <h1>ESP32 无线打印机 · 日常打印操作卡</h1>
+    <div class="sub">HP DeskJet 2130 ＋ ESP32-S3 打印桥　|　只支持 A4 纸　|　手机／电脑连<b>家里同一个 Wi-Fi</b></div>
+  </div>
+  <div class="badge">固件 <b>V1.2.2</b>　·　2026-11-08<br>主机名 <b>esp32-printer.local</b></div>
+</header>
+
+<div class="warn">
+  <div class="t">⚠ 最重要的一条：不要用 WPS 自动发现的「无线 ESP32print 打印机」</div>
+  这条会把 A4 内容按 <b>Letter 画布缩小</b>后再打印 —— 内容偏小、四边留白一大一小。这是 WPS 客户端自身的问题，
+  <b>清缓存、删掉重加、卸载重装 WPS 都无效</b>，请不要折腾。<br>
+  <span class="ok">✓ 正确做法：走「系统打印服务」或 Mopria，并在打印对话框把纸张选成 ISO A4。</span>
+</div>
+
+<div class="grid">
+  <div class="col">
+    <div class="sec">
+      <h2><span class="n">01</span>打印前 30 秒检查</h2>
+      <ol>
+        <li>打印机<b>开机</b>，USB 线插在 <b>ESP32-S3 板的 USB Host 口</b>（不是电脑）。</li>
+        <li>纸盒放 <b>A4 纸</b>；手机／电脑连家里 Wi-Fi，与桥同一网段。</li>
+        <li>浏览器打开 <code>http://esp32-printer.local/status</code>，确认
+            <code>printer_connected=true</code>、<code>sim=false</code> 即可打印。
+            主机名打不开时改用 <code>http://192.168.0.102/status</code>（IP 可能变化）。</li>
+      </ol>
+      <p class="mini">「首页显示 PJL 未知／蓝牙未连接」是正常现象，不影响打印。</p>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">02</span>安卓手机（推荐，二选一）</h2>
+      <div class="step">
+        <div class="h">方式 A · 在 WPS 里切到系统打印服务</div>
+        WPS 打开文档 → <b>工具 → 文件 → 打印 → 更多打印方式 → 系统打印服务</b>
+        → 选打印机 → 纸张尺寸选 <b>ISO A4</b> → 打印。
+        <div class="alt">「打印方式」建议选「实际页面大小」；勾「适应打印边距」会让内容再缩小一点。</div>
+      </div>
+      <div class="step">
+        <div class="h">方式 B · 手填一条打印机（长期最稳）</div>
+        手机 <b>设置 → 打印 → 默认打印服务 / Mopria → 添加打印机 → 手动添加</b>，地址填：
+        <div class="addr"><code>ipp://esp32-printer.local:631/ipp/print</code></div>
+        若界面要求分开填：主机 <code>esp32-printer.local</code>、端口 <code>631</code>、队列 <code>ipp/print</code>。
+        起个好认的名字（如「ESP32-A4」），以后打印选它、纸张选 A4。
+        <div class="alt">已手填过的条目直接用，不必删除重建。iPhone／iPad 的 AirPrint 已声明但未在本项目实测。</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">03</span>Windows 电脑</h2>
+      <ol>
+        <li>选<b>已添加好的那台 ESP32 无线打印机</b>（端口为 <code>esp32-printer.local</code>）。</li>
+        <li>打印对话框：纸张 = <b>A4</b>，缩放保持 100%，不要勾「适应边框」。</li>
+        <li>电脑走 HP 驱动原生输出，<b>不受手机那个 Letter 问题影响</b>。</li>
+      </ol>
+      <p class="mini">提示脱机：确认同一 Wi-Fi、打印机开机；若旧端口写的是固定 IP，可能因 IP 漂移失效，改用主机名。</p>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="sec">
+      <h2><span class="n">04</span>打完看一眼（判断是否走对通道）</h2>
+      <table>
+        <tr><th style="width:46%">纸面表现</th><th>结论</th></tr>
+        <tr><td>四边留白约 <b>10 mm</b>、均匀，内容大小正常</td><td class="ok">✓ 正确，A4 原生输出</td></tr>
+        <tr><td>内容偏小、留白约上 24 / 下 32 / 左 30 / 右 18 mm</td><td class="bad">✗ 走错通道，回到第 02 步</td></tr>
+        <tr><td>多页纸叠看起来「倒序」</td><td>正常：机器面朝上出纸，从最底下一张起理正即可</td></tr>
+      </table>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">05</span>出问题怎么办</h2>
+      <table>
+        <tr><th style="width:38%">现象</th><th>处理</th></tr>
+        <tr><td>完全不出纸</td><td>打印机开机／USB 线插好；状态页确认 <code>printer_connected=true</code>、<code>sim=false</code></td></tr>
+        <tr><td>找不到打印机</td><td>确认同一 Wi-Fi；等 10 秒再搜；或按方式 B 手填地址</td></tr>
+        <tr><td>内容缩小／留白不对称</td><td>几乎都是误用了 WPS 自动发现条目，改用系统打印服务或 Mopria</td></tr>
+        <tr><td>显示「打印机异常／脱机」</td><td>打印机断电重开、USB 重插，等 5 秒；仍不行给桥断电重启一次</td></tr>
+        <tr><td>只出第一页</td><td>把状态页内容发给维护者，不要自行改设置</td></tr>
+        <tr><td>卡纸、缺墨、颜色浅</td><td>按 HP 打印机本身处理，与无线桥无关</td></tr>
+      </table>
+      <p class="mini">仍解决不了：把 <code>http://esp32-printer.local/status</code> 的整页内容截图发给维护者。</p>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">06</span>备用通道（家里 Wi-Fi 断了才用）</h2>
+      <p style="margin:3px 0">手机连桥自己的热点 <code>ESP32-Printer</code>（密码向管理员索取），
+      桥地址 <code>192.168.4.1</code>，打印方式同第 02 步。<b>日常不要连这个热点。</b></p>
+    </div>
+  </div>
+</div>
+
+<div class="dont">
+  <div class="t">请勿操作（都是调试用途，动了会影响正常打印）</div>
+  <ul>
+    <li>不要在浏览器里点 <code>/sim?on=1</code>、<code>/paper?…</code>、<code>/busreset</code> 等调试链接 —— 尤其模拟模式开着会<b>不出纸</b>。</li>
+    <li>不要为「纸型不对」去清缓存、删打印机、卸载重装 WPS 或重启桥 —— 已实测全部无效。</li>
+    <li>打印中不要拔 USB 线或给桥断电；不要用 HP Smart / HP 打印服务插件（该路线已放弃）。</li>
+  </ul>
+</div>
+
+<div class="admin">
+  <div><b>管理员备忘：</b>固件 <b>V1.2.2</b>；默认 <code>a4_lock=1 / media_ext=0 / sim=false</code>；
+    状态页 <code>/status</code>；桥 MAC <code>d4-05-92-79-ae-20</code>（建议在路由器 DHCP 保留 <code>192.168.0.102</code>）。</div>
+  <div style="text-align:right;white-space:nowrap"><b>完整技术归档：</b><br><code>ESP32打印桥_项目收尾归档.html</code> · 6.8 节</div>
+</div>
+
+<footer>
+  <span>本卡依据 2026-11-08 实机验收整理 · 仅适用于本台 ESP32-S3 打印桥 + HP DeskJet 2130</span>
+  <span>A4 单页 · 建议贴在打印机旁</span>
+</footer>
+
+</div>
+</body>
+</html>

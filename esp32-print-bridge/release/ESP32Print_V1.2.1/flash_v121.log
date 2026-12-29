@@ -1,0 +1,91 @@
+﻿python.exe : WARNING: Deprecated: Option '--flash_mode' is deprecated. Use '--flash-mode' instead.
+所在位置 行:508 字符: 227
++ ... ython.exe"; & $PY -m esptool --chip esp32s3 --port COM4 -b 460800 --b ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Deprec...-mode' instead.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+WARNING: Deprecated: Option '--flash_size' is deprecated. Use '--flash-size' instead.
+WARNING: Deprecated: Option '--flash_freq' is deprecated. Use '--flash-freq' instead.
+WARNING: Deprecated: Choice 'default_reset' for option '--before' is deprecated. Use 'default-reset' instead.
+WARNING: Deprecated: Choice 'hard_reset' for option '--after' is deprecated. Use 'hard-reset' instead.
+WARNING: Deprecated: Command 'write_flash' is deprecated. Use 'write-flash' instead.
+esptool v5.6.0
+Serial port COM4:
+Connecting....
+Connected to ESP32-S3 on COM4:
+Chip type:          ESP32-S3 (QFN56) (revision v0.2)
+Features:           Wi-Fi, BT 5 (LE), Dual Core + LP Core, 240MHz, Embedded PSRAM 8MB (AP_3v3)
+Crystal frequency:  40MHz
+MAC:                d4:05:92:79:ae:20
+
+Uploading stub flasher...
+Running stub flasher...
+Stub flasher running.
+Changing baud rate to 460800...
+Changed.
+
+Configuring flash size...
+
+Writing 'C:/Users/MJ/WorkBuddy/2026-10-28-22-23-01/esp32-s3-wifi-bt-print-bridge/release/ESP32Print_V1.2.1/bootloader.bin' at 0x00000000...
+SHA digest in image updated.
+Flash will be erased from 0x00000000 to 0x00005fff...
+Compressed 21008 bytes to 13379...
+Writing at 0x00005210 ============================== 100.0% 13.07kB/13.07kB [0s] 
+Wrote 21008 bytes (13379 compressed) at 0x00000000 in 0.5 seconds (328.0 kbit/s).
+Verifying written data...
+Hash of data verified.
+
+Writing 'C:/Users/MJ/WorkBuddy/2026-10-28-22-23-01/esp32-s3-wifi-bt-print-bridge/release/ESP32Print_V1.2.1/partition-table.bin' at 0x00008000...
+Flash will be erased from 0x00008000 to 0x00008fff...
+Compressed 3072 bytes to 105...
+Writing at 0x00008c00 ============================== 100.0% 105B/105B [0s] 
+Wrote 3072 bytes (105 compressed) at 0x00008000 in 0.0 seconds (663.2 kbit/s).
+Verifying written data...
+Hash of data verified.
+
+Writing 'C:/Users/MJ/WorkBuddy/2026-10-28-22-23-01/esp32-s3-wifi-bt-print-bridge/release/ESP32Print_V1.2.1/esp32_s3_print_bridge.bin' at 0x00010000...
+Flash will be erased from 0x00010000 to 0x000fdfff...
+Compressed 974288 bytes to 594107...
+Writing at 0x0001aad3 >                                2.8% 16.00kB/580.18kB [0s] 
+Writing at 0x00028a3b =>                               5.5% 32.00kB/580.18kB [0s] 
+Writing at 0x00032eab ==                               8.3% 48.00kB/580.18kB [1s] 
+Writing at 0x0003d244 ===                             11.0% 64.00kB/580.18kB [1s] 
+Writing at 0x000451c2 ====                            13.8% 80.00kB/580.18kB [2s] 
+Writing at 0x0004b52d ====>                           16.5% 96.00kB/580.18kB [2s] 
+Writing at 0x000515eb =====>                          19.3% 112.00kB/580.18kB [2s] 
+Writing at 0x00057160 ======>                         22.1% 128.00kB/580.18kB [3s] 
+Writing at 0x0005d2fc =======                         24.8% 144.00kB/580.18kB [3s] 
+Writing at 0x0006396d ========                        27.6% 160.00kB/580.18kB [4s] 
+Writing at 0x00069a02 =========                       30.3% 176.00kB/580.18kB [4s] 
+Writing at 0x0006f423 =========>                      33.1% 192.00kB/580.18kB [4s] 
+Writing at 0x000750c2 ==========>                     35.9% 208.00kB/580.18kB [5s] 
+Writing at 0x0007ae11 ===========>                    38.6% 224.00kB/580.18kB [5s] 
+Writing at 0x00080acc ============                    41.4% 240.00kB/580.18kB [6s] 
+Writing at 0x0008680e =============                   44.1% 256.00kB/580.18kB [6s] 
+Writing at 0x0008c697 ==============                  46.9% 272.00kB/580.18kB [6s] 
+Writing at 0x0009265c ==============>                 49.6% 288.00kB/580.18kB [7s] 
+Writing at 0x00097477 ===============>                52.4% 304.00kB/580.18kB [7s] 
+Writing at 0x0009c4ac ================>               55.2% 320.00kB/580.18kB [8s] 
+Writing at 0x000a1879 =================               57.9% 336.00kB/580.18kB [8s] 
+Writing at 0x000a6d45 ==================              60.7% 352.00kB/580.18kB [8s] 
+Writing at 0x000abe3a ===================             63.4% 368.00kB/580.18kB [9s] 
+Writing at 0x000b1079 ===================>            66.2% 384.00kB/580.18kB [9s] 
+Writing at 0x000b6c17 ====================>           68.9% 400.00kB/580.18kB [10s] 
+Writing at 0x000bc429 =====================>          71.7% 416.00kB/580.18kB [10s] 
+Writing at 0x000c222f ======================          74.5% 432.00kB/580.18kB [10s] 
+Writing at 0x000c8505 =======================         77.2% 448.00kB/580.18kB [11s] 
+Writing at 0x000cdbab =======================>        80.0% 464.00kB/580.18kB [11s] 
+Writing at 0x000d4a5a ========================>       82.7% 480.00kB/580.18kB [12s] 
+Writing at 0x000de5f6 =========================>      85.5% 496.00kB/580.18kB [12s] 
+Writing at 0x000e438d ==========================      88.2% 512.00kB/580.18kB [12s] 
+Writing at 0x000ea98b ===========================     91.0% 528.00kB/580.18kB [13s] 
+Writing at 0x000f0a4a ============================    93.8% 544.00kB/580.18kB [13s] 
+Writing at 0x000f7034 ============================>   96.5% 560.00kB/580.18kB [14s] 
+Writing at 0x000fbff2 =============================>  99.3% 576.00kB/580.18kB [14s] 
+Writing at 0x000fddd0 ============================== 100.0% 580.18kB/580.18kB [14s] 
+Wrote 974288 bytes (594107 compressed) at 0x00010000 in 14.6 seconds (533.7 kbit/s).
+Verifying written data...
+Hash of data verified.
+
+Hard resetting via RTS pin...

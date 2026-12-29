@@ -1,0 +1,75 @@
+# 编译选项：针对 ESP32-S3-N8R8 / N16R8（8MB 或 16MB Flash + 8MB octal PSRAM）
+# 覆盖 USB Host、蓝牙 BLE(GATT 串口)、WiFi、HTTP Server 等所需配置
+#
+# 注意：ESP32-S3 仅支持蓝牙低功耗(BLE)，不支持经典蓝牙(BR/EDR)，
+# 因此原设计的经典蓝牙 SPP 已改为 BLE GATT 串口服务（见 main/bt_spp.c）。
+#
+# 重要：原生 USB(GPIO19/20) 用作 USB Host 时，必须关闭 USB-Serial-JTAG 复用，
+# 否则 GPIO19/20 被 JTAG/CDC 占用，Host 无法枚举设备。日志改走 UART0
+#（DevKitC-1 的 CH343 Type-C，GPIO43/44；ESP32-S3-USB-OTG 的 UART 桥同理）。
+
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
+
+# PSRAM（N8R8 含 8MB 嵌入式 OPI(八线) PSRAM，USB/BT 缓冲需要）
+# 注意：N8R8 的嵌入式 PSRAM 为 OCTAL(OPI) 模式，必须用 OCT，不能用 QUAD；
+# 且不要设 SPIRAM_CLK_IO/CS_IO（嵌入式 PSRAM 引脚固定，由芯片自动识别）。
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_USE_MALLOC=y
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=16384
+
+# USB Host（S3 原生 USB-OTG，由 usb 组件提供）
+CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE=1024
+# 关键：启用 PHY 的 USB 时钟，解决 ESP32-S3 上"开蓝牙后 USB 掉线"的共存问题(IDFGH-6336)
+CONFIG_ESP_PHY_ENABLE_USB=y
+
+# 蓝牙 BLE（ESP32-S3 仅支持 BLE，故 SPP 改为 BLE GATT 串口）
+CONFIG_BT_ENABLED=y
+CONFIG_BT_BLUEDROID_ENABLED=y
+CONFIG_BT_BLE_ENABLED=y
+CONFIG_BT_BLE_42_FEATURES_SUPPORTED=y
+CONFIG_BT_GATTS_ENABLE=y
+
+# WiFi
+CONFIG_ESP_WIFI_SOFTAP_SUPPORT=y
+
+# USB Host：支持经 USB HUB 接入打印机（HP DJ2130 经 HUB 接入时必须开启，否则无法枚举）
+CONFIG_USB_HOST_HUBS_SUPPORTED=y
+
+# LWIP：启用 IGMP，供自研 mDNS 应答器加入组播组 224.0.0.251（打印机发现）
+CONFIG_LWIP_IGMP=y
+
+# HTTP Server：浏览器请求头很长（User-Agent/Cookie/sec-ch-ua 等），
+# 默认 512 字节会触发 431 "header fields are too long"，必须调大
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=2048
+CONFIG_HTTPD_MAX_URI_LEN=1024
+
+# LWIP 全局 socket 上限：本桥同时运行 httpd(80)/IPP(631)/LPD(515)/TCP9100/SNMP/WSD-udp/mDNS，
+# 全部 socket 共用此上限。默认 10 在并发发现（Windows WSD/IPP + 浏览器轮询）时极易触发
+# accept(23) EMFILE 风暴，导致 /status、IPP/LPD 等路径全部不可用。抬到 24 给足余量
+# （稳定占用约 9 + httpd 内部 3，仍留约 12 个并发客户端空间）。
+CONFIG_LWIP_MAX_SOCKETS=24
+
+# 任务看门狗放宽，避免 USB 大块传输误触发
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=30
+
+# 自定义分区表
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_FILENAME="partitions.csv"
+
+# Flash 容量 16MB（N16R8：16MB Flash + 8MB octal PSRAM；N8R8 改为 8MB 即可）
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+
+# 事件队列放大，AP+STA 同时工作时更稳
+CONFIG_ESP_SYSTEM_EVENT_QUEUE_SIZE=32
+
+# ===== 板型选择（默认：ESP32-S3 双Type-C N16R8 克隆，IN-OUT/USB-OTG 跳线作 Host）=====
+CONFIG_BOARD_DUALTYPEC_OTG=y
+
+# 原生 USB(GPIO19/20) 用作 USB Host 时，必须关闭 USB-Serial-JTAG 复用，
+# 否则 GPIO19/20 被 JTAG/CDC 占用，Host 无法枚举设备。日志改走 UART0。
+# ESP32-S3 的“次级控制台”默认就是 USB-Serial-JTAG，必须在 choice 中显式选 None；
+# 此外 USJ 模块默认上电即开启且与 USB-OTG 共用同一 PHY，必须一并关闭：
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+# CONFIG_ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG is not set
+# CONFIG_USJ_ENABLE_USB_SERIAL_JTAG is not set

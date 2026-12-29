@@ -1,0 +1,60 @@
+{
+  "product": "ESP32Print",
+  "version": "V1.2.2",
+  "fw_ver": "ESP32Print V1.2.2",
+  "built_at": "2026-11-08 15:52 +08:00",
+  "baseline": "ESP32Print V1.2.1 (release/ESP32Print_V1.2.1/manifest.json)",
+  "target": {
+    "chip": "ESP32-S3",
+    "idf": "ESP-IDF 5.4",
+    "flash_size": "16MB",
+    "port": "COM4"
+  },
+  "flash_layout": [
+    {
+      "offset": "0x0",
+      "file": "bootloader.bin",
+      "sha256": "4dfb662081f6c53514fc6ec1024d100090ec4f6b6b7ef07f97bd03ced8552a77",
+      "size": 21008
+    },
+    {
+      "offset": "0x8000",
+      "file": "partition-table.bin",
+      "sha256": "89f5b94d4a5badc5484716244054c790a91472fd9e268cfbf50406a6bc891073",
+      "size": 3072
+    },
+    {
+      "offset": "0x10000",
+      "file": "esp32_s3_print_bridge.bin",
+      "sha256": "147dc544331b3bee0abddd44785cd04b1b0025963b44dc14ce89b6f45e5be743",
+      "size": 975216
+    }
+  ],
+  "app_size_bytes": 975216,
+  "app_size_hex": "0xee170",
+  "feature": "仅新增 IPP job template 属性诊断，不改变任何打印/渲染语义：抓取 Print-Job 请求里的属性名及 media*/PageSize/resolution/document-format/orientation/print-quality/margin 的可读值，经 /status 的 ipp_job_attrs 暴露；无任何 media* 属性时以 NO_MEDIA_ATTR 结尾。覆盖 chunked 与非 chunked 两条路径；属性段此前被整体丢弃。/status JSON 缓冲 4096->6144，属性名做 JSON 安全清洗。",
+  "purpose": "查实 WPS 自动发现条目是否在 IPP 层声明 A4，区分「声明了 A4 但渲染层改用 Letter」与「根本没声明纸型」。",
+  "runtime_switches": {
+    "/paper?lock=0|1": "默认 1，A4 锁定（V1.2 起）",
+    "/paper?mode=0|1": "默认 0，能力声明",
+    "/busreset": "手动 root port 电源循环（V1.2.1 自愈）",
+    "/sim?on=0|1": "模拟打印（不耗纸）",
+    "/prnid?mode=0|1": "对外身份模式"
+  },
+  "verification": {
+    "build": "build_now.ps1 EXIT_CODE=0，无任何 warning/error；app 0xee170 / 975216 B（比 V1.2.1 大 928 B）；三段 bin SHA256 见 flash_layout",
+    "flash": "COM4 esptool write_flash：Wrote 975216 bytes (594844 compressed)，Hash of data verified，Hard resetting via RTS",
+    "status_fields": "fw_ver=ESP32Print V1.2.2；新增 ipp_job_attrs（初始为空）；V1.2.1 的 bus_pwr_fail / bus_pwr_err / offline_resets 保持为 0",
+    "job_attrs_decisive": "verify_v122_job_attrs.py ALL PASS（0 失败）：A 非chunked+media=iso_a4_210x297mm、B 非chunked+media=na_letter_8.5x11in、C 无 media→NO_MEDIA_ATTR、D chunked+media=iso_a4_210x297mm 全部正确捕获；四种情形作业均被桥正常接收",
+    "functional_regression": "verify_v122_regression.py ALL PASS（0 失败）：A 能力应答 13 项、B V1.0 三基准逐字节一致 + V1.1 八组规格、C A4 锁定、D 现场开关恢复默认（sim=false）",
+    "usb_recovery": "verify_v122_usb_recovery.py ALL PASS（0 失败）：/busreset 后 2 秒 usb_devices 恢复为 3 且含 03F0:E111，bus_reset 0→1，bus_pwr_fail/err/offline_resets 全 0，/wake ok:true",
+    "final_state": "sim=false（已恢复）, a4_lock=1, media_ext=0, prnid=0, printer_connected=true, usb_devices=3, sta_ip=192.168.0.102, pending=0, bus_pwr_fail/err/offline_resets 全 0",
+    "r10_field_capture": "r10_capture.jsonl 共 5 条（BASELINE seq=17 + R10 期间 seq=18/19/20）；seq=20 原始状态备份于 r10_status_before_probe.json。全程 sim=true 零耗纸。",
+    "r10_probe_decisive": "r10_mediacol_probe.py ALL PASS（0 失败）：P1 media-col=A4(21000x29700)+PWG PageSize=Letter(612x792pt) → 固件读出 media-col=..R./..t. 且 v11:paper=612x792pt；P2 media-col=Letter(21590x27940)+PWG PageSize=A4(595x842pt) → 读出 ..TV/..m$ 且 v11:paper=595x842pt。证明值指纹映射无误，且桥按 PWG 页头判纸型、忽略 IPP media-col。",
+    "r10_conclusion": "WPS 确实在 IPP job template 里声明了 A4（media-col x-dimension=21000 / y-dimension=29700，单位 1/100mm；固件显示为 media-col=..R. / ..t.），但同一份作业 seq=20 的 PWG 页头仍是 W=2550,H=3300 @300dpi = 612x792pt = Letter。故 A4→Letter 的转换发生在手机系统打印服务的光栅渲染层（PrinterInfo 缓存 MediaSize=Letter），不在传输过程、也不在桥。更正此前「该条目压根没把纸型带进 IPP 流程」的推断。反证：BASELINE seq=17（Mopria 路径）为 NO_MEDIA_ATTR、未声明任何纸型，却生成 W=2480,H=3507 的 A4 光栅 —— IPP media 声明与光栅尺寸无因果关系。",
+    "r10_implication": "桥侧无法纠正此错配：桥按 PWG 页头判纸型，且 A4 锁定（a4_lock=1, code=26）已在做纸型码兜底；即便桥改读 media-col 也只能改纸型码，不能把已按 Letter 画布渲染的像素重排成 A4 版式。根治仍需 Android 系统打印服务层删除重加打印机以刷新 PrinterInfo 缓存，或改用手填 Mopria 条目（esp32-printer.local）。",
+    "r10_evidence_boundary": "ipp_job_attrs 只保留最近一次 Print-Job，轮询采样时与 ipp_last_job.extra 可能不同步（seq=19/20 的 extra 为两段诊断串拼接），故不逐条绑定某次属性到某条目；但「存在 A4 media-col 声明」与「存在 Letter 光栅页头」各自是独立硬事实，且同一份 seq=20 状态里两者并存，结论不受影响。",
+    "r10_artifacts": "r10_capture.py / r10_capture.jsonl / r10_status_before_probe.json / r10_mediacol_probe.py / r10_mediacol_probe.log"
+  },
+  "rollback": "用 release/ESP32Print_V1.2.1/ 中三个 .bin 按相同 flash_layout 重新烧录（V1.2.1 app 0xeddd0）。"
+}

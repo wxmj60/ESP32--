@@ -1,0 +1,24 @@
+前置：fw_ver=ESP32Print V1.2.2 sim=True a4_lock=1 printer_connected=True seq=20
+
+说明：media-col 是 RFC 8010 整数（1/100mm），固件把 4 字节值按可打印字符显示。
+      21000=0x00005208 -> '..R.'   29700=0x00007404 -> '..t.'
+      21590=0x00005456 -> '..TV'  27940=0x00006D24 -> '..m$'
+
+[P1 复现WPS] media-col=21000x29700, PWG PageSize=612x792pt
+  ipp_job_attrs = attributes-charset | attributes-natural-language | printer-uri | document-format=image/pwg-raster | media-col= | media-col=x-dimension | media-col=..R. | media-col=y-dimension | media-col=..t. | media-col=
+  extra         = http(cl=2072,chunked=0,expect100=0);via=direct631;mode=PWG;hdr=OK:base=4,W=510,H=660,bpp=8,bpl=510,out=64,dpi=300;pwgmode=0,csz=1,comp=0;out=600dpi,x2,y2,W510->4958;lock=1;v11:paper=612x792pt,code=26,px=4958x7017,sc=2/1,pad=2848;end=cl_ok;pages=1;rowbuf=0;mode=1;rep=660/5;rows=660/660;convert=OK;v11
+  PASS   P1 复现WPS x-dimension 值指纹                                   ..R.
+  PASS   P1 复现WPS y-dimension 值指纹                                   ..t.
+  PASS   P1 复现WPS 未误判为无 media 声明                                    
+  PASS   P1 复现WPS 桥按 PWG 页头判纸型（而非 IPP media-col）                    期望 v11:paper=612x792pt 出现=True，实际=True
+
+[P2 反向] media-col=21590x27940, PWG PageSize=595x842pt
+  ipp_job_attrs = attributes-charset | attributes-natural-language | printer-uri | document-format=image/pwg-raster | media-col= | media-col=x-dimension | media-col=..TV | media-col=y-dimension | media-col=..m$ | media-col=
+  extra         = http(cl=2072,chunked=0,expect100=0);via=direct631;mode=PWG;hdr=OK:base=4,W=496,H=701,bpp=8,bpl=496,out=62,dpi=300;pwgmode=0,csz=1,comp=0;out=600dpi,x2,y2,W496->4958;lock=1;v11:paper=595x842pt,code=26,px=4958x7017,sc=2/1,pad=2807;end=cl_ok;pages=1;rowbuf=0;mode=1;rep=701/5;rows=701/701;convert=OK;v11
+  PASS   P2 反向 x-dimension 值指纹                                      ..TV
+  PASS   P2 反向 y-dimension 值指纹                                      ..m$
+  PASS   P2 反向 未误判为无 media 声明                                       
+  PASS   P2 反向 桥按 PWG 页头判纸型（而非 IPP media-col）                       期望 v11:paper=612x792pt 出现=False，实际=False
+
+==============================================================================
+结果：ALL PASS（0 项失败）

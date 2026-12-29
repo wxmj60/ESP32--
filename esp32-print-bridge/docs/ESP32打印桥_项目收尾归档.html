@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32Print · 项目归档（V1.0 基线 + V1.1 / V1.2 / V1.2.1 / V1.2.2 发布）</title>
+<style>
+  :root{
+    --bg:#f6f8fb; --card:#ffffff; --ink:#1c2530; --ink2:#4a5868; --ink3:#7b8898;
+    --line:#e2e8f0; --accent:#1d6fd0; --accent-soft:#eaf2fd;
+    --ok:#0f8a5f; --ok-soft:#e8f6ef; --warn:#b26a00; --warn-soft:#fff3df;
+    --danger:#c0392b; --danger-soft:#fdecea; --mono:Consolas,"SF Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:14px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 24px 80px}
+  header.top{background:linear-gradient(135deg,#123a6b,#1d6fd0);color:#fff;border-radius:14px;
+    padding:30px 34px;box-shadow:0 6px 22px rgba(20,60,110,.14)}
+  header.top h1{margin:0 0 6px;font-size:27px;letter-spacing:.5px}
+  header.top .sub{opacity:.9;font-size:14px}
+  header.top .meta{margin-top:16px;font-size:12.5px;opacity:.82}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:15px 17px}
+  .card .k{font-size:11.5px;color:var(--ink3);letter-spacing:.6px;text-transform:uppercase}
+  .card .v{font-size:16px;font-weight:650;margin-top:5px;line-height:1.45}
+  .card .d{font-size:12px;color:var(--ink2);margin-top:5px}
+  .card.ok .v{color:var(--ok)} .card.warn{border-color:#f0d3a0;background:#fffaf1}
+  .card.warn .v{color:var(--warn)}
+  nav.toc{background:var(--card);border:1px solid var(--line);border-radius:11px;
+    padding:14px 18px;margin:14px 0 26px;font-size:13px;color:var(--ink2)}
+  nav.toc a{color:var(--accent);text-decoration:none;margin:0 14px 0 0;white-space:nowrap}
+  nav.toc a:hover{text-decoration:underline}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:24px 28px;margin:0 0 20px}
+  h2{font-size:20px;margin:0 0 4px;padding-bottom:12px;border-bottom:2px solid var(--accent-soft)}
+  h2 .num{color:var(--accent);font-family:var(--mono);font-size:15px;margin-right:10px}
+  h3{font-size:15.5px;margin:24px 0 10px;color:var(--ink)}
+  h3:first-of-type{margin-top:18px}
+  p{margin:9px 0;color:var(--ink2)}
+  table{width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:13px}
+  th{background:#f2f6fb;color:var(--ink2);text-align:left;font-weight:600;
+    padding:9px 11px;border:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 11px;border:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+  td strong{color:var(--ink)}
+  tr:nth-child(even) td{background:#fbfcfe}
+  code{font-family:var(--mono);font-size:12.3px;background:#f1f4f8;
+    padding:1px 5px;border-radius:4px;color:#1b4f8a}
+  pre{background:#f7f9fc;border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:7px;padding:13px 15px;overflow-x:auto;font-family:var(--mono);
+    font-size:12.2px;line-height:1.6;color:#243449;margin:10px 0 16px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:12px 0}
+  .box{border:1px solid var(--line);border-radius:9px;padding:14px 16px;background:#fcfdff}
+  .box h4{margin:0 0 8px;font-size:14px;color:var(--accent)}
+  .box ul{margin:0;padding-left:18px;color:var(--ink2);font-size:13px}
+  .box li{margin:4px 0}
+  .tag{display:inline-block;padding:1px 8px;border-radius:20px;font-size:11.5px;
+    font-weight:600;white-space:nowrap}
+  .tag.g{background:var(--ok-soft);color:var(--ok)}
+  .tag.y{background:var(--warn-soft);color:var(--warn)}
+  .tag.r{background:var(--danger-soft);color:var(--danger)}
+  .tag.b{background:var(--accent-soft);color:var(--accent)}
+  .note{border-left:4px solid var(--accent);background:var(--accent-soft);
+    padding:11px 15px;border-radius:0 8px 8px 0;margin:12px 0;font-size:13px;color:#20456f}
+  .note.w{border-left-color:var(--warn);background:var(--warn-soft);color:#7a4b00}
+  .note.g{border-left-color:var(--ok);background:var(--ok-soft);color:#0b6647}
+  .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 18px;margin:10px 0}
+  .kv div{font-size:12.8px;border-bottom:1px dashed var(--line);padding:5px 0;color:var(--ink2)}
+  .kv b{color:var(--ink);font-family:var(--mono);font-size:12.3px}
+  footer{text-align:center;color:var(--ink3);font-size:12px;padding:24px 0 0}
+  @media(max-width:860px){.cards,.grid2,.kv{grid-template-columns:1fr 1fr}
+    .wrap{padding:18px 12px 60px} section{padding:18px} .cards{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>ESP32Print · 项目收尾归档</h1>
+  <div class="sub">USB-only HP DeskJet 2130（PCL3GUI）→ ESP32-S3 桥 → 手机 / WLAN 客户端 A4 出纸</div>
+  <div class="meta"><b>当前运行：ESP32Print V1.2.2</b>（2026-11-08 15:53 编译烧录并验收）　|　
+    <b>回退基线：V1.0 / V1.1 / V1.2 / V1.2.1</b>（V1.0 18:07 字节级冻结）　|　覆盖周期：2026-10-28 ~ 2026-11-08　|　
+    依据：实机 <code>/status</code>、源码、构建/烧录日志、作业取证与工作日志　|　<b>纸型问题 2026-11-08 20:20 最终定案（见 6.8）</b></div>
+</header>
+
+<div class="cards">
+  <div class="card ok"><div class="k">固件版本</div><div class="v">ESP32Print V1.2.2</div>
+    <div class="d">app 0xee170／975,216 B；SHA256 147dc544…；<code>/status</code> 可查 fw_ver / a4_lock / bus_pwr_err / <b>ipp_job_attrs</b>；V1.2.1 可直接回退</div></div>
+  <div class="card ok"><div class="k">网络</div><div class="v">STA 192.168.0.102</div>
+    <div class="d">AP 192.168.4.1 常开／mDNS esp32-printer.local；STA 走 DHCP 会漂移，客户端请用主机名</div></div>
+  <div class="card ok"><div class="k">USB 打印机</div><div class="v">已接回 · 在线</div>
+    <div class="d">17:34 复核 true／03F0:E111（归档生成时曾离线）</div></div>
+  <div class="card ok"><div class="k">功能验收</div><div class="v">三条路径全通</div>
+    <div class="d">Android WPS／Mopria+Adobe Reader／电脑 WPS，多页正常；WPS 直连条目的 Letter 光栅已定案为客户端问题（见 6.8）</div></div>
+</div>
+
+<nav class="toc"><b>目录：</b>
+  <a href="#s1">1 工作整理</a><a href="#s2">2 固件确认</a><a href="#s3">3 技术特性</a>
+  <a href="#s4">4 使用说明</a><a href="#s5">5 交付物</a><a href="#s6">6 版本管理</a>
+  <a href="#s68">6.8 纸型定案与收尾</a>
+</nav>
+
+<!-- ================= 1 ================= -->
+<section id="s1">
+<h2><span class="num">01</span>工作整理（时间线）</h2>
+<p>项目从「板子能编译」走到「手机多页文档正确出纸」，中间经历一次路线切换和若干协议级根因修复。下表按天归纳主线与可验证成果。</p>
+
+<table>
+<tr><th style="width:110px">日期</th><th style="width:150px">主线</th><th>关键成果 / 结论</th></tr>
+<tr><td>10-28 ~ 10-30</td><td>立项与环境</td><td>ESP32-S3-DevKitC-1 N16R8；对齐 ESP-IDF 5.4 API；建立 PowerShell 构建 + COM 口烧录链路。</td></tr>
+<tr><td>10-31 ~ 11-02</td><td>网络与协议栈</td><td>STA+AP、DHCP、mDNS/AirPrint/WSD/LPD/RAW 多协议发现；修 lwIP 间歇崩溃、mDNS A 记录 IP 错、写互斥、测试页入队；BSSID+channel 锁定。</td></tr>
+<tr><td>11-03</td><td>USB 与稳定性</td><td>USB 唤醒能力排查、对标参考项目改造；直连固定 IP 方案（后按用户要求回滚）。</td></tr>
+<tr><td>11-04</td><td>端到端出纸</td><td>攻克「收到数据不出纸」；修 httpd <code>accept(23)</code> 连接风暴；IPP RFC 8010/8011 一致性多轮修复（属性语法、job-state 值）；新增作业诊断端点。</td></tr>
+<tr><td>11-05</td><td>格式转换与 Mopria 初探</td><td>URF/PWG 桥上转换、hpcups 权威 PCL3GUI 序列、USB 状态残留自愈重枚举、<code>100-continue</code> 死锁、并发 RST、A4 尺寸能力、IPP 大应答发送死锁。</td></tr>
+<tr><td><strong>11-06</strong></td><td>出纸质量与路线定案</td><td>桥输出改 <strong>600dpi + HP 同构</strong>；热点/局域网双通道等价验证；<strong>放弃 HP Print Service 路线</strong>，回到桥解析 + DHCP/AP 常开（被动 IP）；禁用 BLE 规避 bootloop；<strong>修正 PWG 5102.4 解码语义 → 用户确认 Android WPS 纸张正常</strong>。</td></tr>
+<tr><td><strong>11-07 上午</strong></td><td>Mopria 加入</td><td>修 80 端口 URI 表截断（<code>max_uri_handlers</code> 20→40）、<code>/status</code> JSON 转义、512KB 捕获、<code>0x0101</code> 头重同步、<code>Expect:100-continue</code> 长 body drain 防 RST、IPP/2.0 版本回显、WSD 稳定端点 404；<strong>RFC 8010 集合编码修正（begCollection vlen=0）→ Mopria 能加入并打印</strong>。</td></tr>
+<tr><td><strong>11-07 中午</strong></td><td>多页打印</td><td>定位「多页只出第一页」：Mopria 把多页串在<strong>同一条 PWG 流</strong>，桥在 <code>rows_left==0</code> 后静默丢弃后续字节；新增多页状态机、页尾/作业尾拆分、<code>pages=N</code>、捕获上限 2MB；1/3/5 页 + 真实 2 页取证 + 实体 2 页验收全 PASS。</td></tr>
+<tr><td><strong>11-07 下午</strong></td><td>页序收尾</td><td>完整取证 1,301,198 B 作业：两页页头零差异、输入/输出分段比同为 <strong>0.447</strong>；确认打印顺序为正序，「倒序」是 DJ2130 面朝上出纸的堆叠方向。用户确认第一张为主联，<strong>选择不改固件</strong>。</td></tr>
+</table>
+
+<h3>六个关键转折</h3>
+<div class="grid2">
+  <div class="box"><h4>路线层</h4><ul>
+    <li>放弃 HP 官方插件，改由桥解析非 PCL3GUI 数据（用户决策）</li>
+    <li>回滚静态 IP / 自动关 AP，固定为 DHCP + AP 常开 + 被动 IP</li>
+    <li>BLE 不初始化，规避 Bluedroid 启动断言导致的 bootloop</li>
+  </ul></div>
+  <div class="box"><h4>协议层</h4><ul>
+    <li>PWG 解码语义纠正：顶部黑块 → 正常票据</li>
+    <li>RFC 8010 集合编码纠正：Mopria「无法加入」→ 可用</li>
+    <li>多页状态机：单页 → 1/3/5 页逐页转换</li>
+  </ul></div>
+</div>
+<div class="note g"><b>最终状态：</b>核心目标达成。唯一「看起来异常」的页序已证明是物理出纸方向，按用户决定不再改动固件。</div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section id="s2">
+<h2><span class="num">02</span>固件确认</h2>
+<p class="note"><b>本章是 ESP32Print V1.0 冻结时的现场快照（2026-11-07 17:20），保留不改作为基线证据。</b>设备现已运行 <b>ESP32Print V1.2.2</b>（app <code>0xee170</code>／975,216 B，11-08 15:53 烧录）；V1.1 / V1.2 的构建、验收与版本管理见第 <a href="#s6">6</a> 章。</p>
+
+<h3>2.1 构建与烧录证据（V1.0）</h3>
+<table>
+<tr><th style="width:150px">项目</th><th>实测值</th></tr>
+<tr><td>工具链</td><td>ESP-IDF 5.4，PowerShell 调 <code>idf.py build</code>（Git Bash 下 <code>idf.py</code> 为空操作）；<code>BUILD_EXIT=0</code></td></tr>
+<tr><td>app 大小</td><td><code>0xec9b0</code> = 969,136 B；最小 app 分区 <code>0xfe0000</code>，剩余 94%</td></tr>
+<tr><td>烧录</td><td>COM4 @460800：<code>0x0</code> bootloader 21,008 B、<code>0x8000</code> 分区表 3,072 B、<code>0x10000</code> app 969,136 B；三段均 <code>Hash of data verified</code>；<code>Hard resetting via RTS pin</code>；<code>FLASH_EXIT=0</code></td></tr>
+<tr><td>日志 / 时间戳</td><td><code>build_mpage.log</code>、<code>flash_mpage.log</code>（2026-11-07 09:27–09:28，UTF-16 编码）</td></tr>
+<tr><td>产物</td><td><code>build/esp32_s3_print_bridge.bin</code>（969,136 B）、<code>.elf</code>（9,775,716 B）</td></tr>
+<tr><td>源码规模</td><td><code>main/*.c|h</code> 合计 8,495 行</td></tr>
+</table>
+
+<h3>2.2 实时验证（2026-11-07 17:20，设备重启后）</h3>
+<table>
+<tr><th style="width:190px">验证项</th><th>结果</th></tr>
+<tr><td>严格 IPP 解析</td><td><span class="tag g">PARSE_OK</span> 共 <strong>94 项</strong>属性无错位；<code>BEGIN-COLLECTION:media-size-supported: vlen=0</code>、<code>member:x-dimension: 21000</code>（A4）</td></tr>
+<tr><td>能力应答</td><td><code>HTTP/1.1 200 OK</code>，body 2,744 B；<code>document-format-default=image/pwg-raster</code></td></tr>
+<tr><td>设备可达</td><td><code>http://192.168.0.104/status</code> 正常返回，<code>http404</code> 为空，<code>mdns_u=10</code></td></tr>
+<tr><td>兼容性审计</td><td><span class="tag y">3 项提示</span>，均为 <b>USB 打印机离线时的如实上报</b>，见下方说明</td></tr>
+</table>
+<div class="note w"><b>为什么审计报 3 项「不合规」却不是缺陷：</b>源码 <code>ipp_server.c:488-494</code> 为
+<code>pstate = connected ? (issue ? 5 : 3) : 5</code>、
+<code>printer-state-reasons = connected ? "none" : "offline"</code>、
+<code>printer-is-accepting-jobs = connected ? 1 : 0</code>。
+当前 <code>printer_connected=false</code>，所以报 <code>printer-state=5 (stopped)</code>、
+<code>accepting=false</code>、<code>reasons=offline</code> —— 这是<strong>正确行为</strong>。
+USB 打印机接上并上电后，会自动回到 <code>3 (idle) / true / none</code>，审计脚本即恢复 0 项不合规。</div>
+
+<h3>2.3 当前 <code>/status</code> 快照</h3>
+<div class="kv">
+  <div>sta_connected <b>true</b></div><div>sta_ip <b>192.168.0.104</b></div><div>ap_ip <b>192.168.4.1</b></div>
+  <div>ap_ssid <b>ESP32-Printer</b></div><div>ap_start <b>1（常开）</b></div><div>sta_ch / rssi <b>6 / -45</b></div>
+  <div>sta_lock <b>true</b></div><div>discovery <b>true</b></div><div>mdns <b>esp32-printer.local</b></div>
+  <div>airprint / wsd <b>true / true</b></div><div>ipp / lpd / raw / wsd <b>631 / 515 / 9100 / 3702</b></div><div>http404 <b>（空）</b></div>
+  <div>printer_connected <b>false ⚠</b></div><div>vid / pid <b>0x0000 / 0x0000</b></div><div>usb_devices <b>2</b></div>
+  <div>usb_host_alive <b>true</b></div><div>pjl_code <b>-2</b></div><div>sim <b>false</b></div>
+  <div>y_mode <b>0</b></div><div>prnid <b>0</b></div><div>bt_connected <b>false</b></div>
+  <div>out_bytes <b>0</b></div><div>printed_total <b>0</b></div><div>pending <b>0</b></div>
+  <div>ringbuf <b>262144</b></div><div>free_heap <b>8,187,484</b></div><div>free_psram <b>8,121,880</b></div>
+</div>
+<p><code>printed_total=0</code>、<code>ipp_last_job</code> 为空、PSRAM 接近满额，都是<strong>板子刚重启</strong>的表现，不是数据丢失或功能退化。上方为归档生成时（USB 离线）的历史快照，予以保留。</p>
+<div class="note g"><b>17:34 复核更新：</b>USB 打印机已接回，<code>printer_connected=true</code>、<code>vid/pid=0x03F0:E111</code>、<code>sim=false</code>、<code>prnid=0</code>；
+严格 IPP 解析 <code>PARSE_OK 共 94 项</code>、集合 <code>begCollection vlen=0</code>、<code>x-dimension=21000</code>，兼容性审计回到 <b>0 项不合规 / 0 项补充建议</b>。
+当前 <code>ipp_http</code> 只有 <code>192.168.0.110</code>（手机）与 <code>192.168.0.55</code>（PC）的 <code>000B</code> 能力查询，没有 <code>0002 Print-Job</code>，
+说明客户端在轮询状态、尚未发起打印，<strong>不是「Mopria 不可用」</strong>。<code>printed_total=0</code> 与 <code>ipp_last_job</code> 为空仍是重启后无新作业所致。</div>
+
+<h3>2.4 已固化的配置与默认值</h3>
+<table>
+<tr><th style="width:180px">项</th><th style="width:210px">值</th><th>说明</th></tr>
+<tr><td>网络</td><td>STA DHCP / AP 常开</td><td>被动获取 IP；BSSID + channel 锁定；不使用静态 IP</td></tr>
+<tr><td>PWG 解码</td><td><code>s_pwg_mode = 0</code></td><td>PWG 5102.4 规范语义；<code>mode=1</code> 为旧对照（会还原顶部噪点）</td></tr>
+<tr><td>输出几何</td><td><code>DS_OUT_DPI = 600</code></td><td>300dpi 输入按 x2/y2 放大，转 PCL3GUI Mode2 RLE</td></tr>
+<tr><td>捕获上限</td><td>JOB / OUT 各 2 MB</td><td>PSRAM 分配，用于 <code>/lastjob</code>、<code>/lastout</code> 取证</td></tr>
+<tr><td>HTTP</td><td><code>max_uri_handlers=40</code></td><td>URI 表 27 项；注册失败会打日志（此前 20 导致第 21 项起静默 404）</td></tr>
+<tr><td>发送分片</td><td>1024 B</td><td><code>NP_SLICE_MAX</code> / <code>IPP_SND_CHUNK</code>；绕过 lwIP 5760B 发送窗口</td></tr>
+<tr><td>连接治理</td><td>recv/send 5s、LRU purge</td><td>防半开连接耗尽 IPP 工作线程</td></tr>
+<tr><td>Mopria 认证位</td><td><code>PRN_MOPRIA_CERTIFIED=0</code></td><td>未声明认证，但实测 Mopria 已可加入并打印；如需更稳可置 1 重编</td></tr>
+<tr><td>身份 / 蓝牙</td><td><code>prnid=0</code>、BLE 不初始化</td><td>HP 路线遗留开关保持通用桥身份；BLE 禁用规避 bootloop</td></tr>
+</table>
+
+<h3>2.5 历史验证清单（均已留证）</h3>
+<table>
+<tr><th style="width:230px">验证</th><th>真实结果</th></tr>
+<tr><td>手机 WPS 物理出纸</td><td>用户确认「打印纸张正常」；<code>rows=3300/3300;convert=OK</code>，<code>printed_total</code> 增量 = <code>out_bytes</code></td></tr>
+<tr><td>集合编码负向对照</td><td>新严格解析器打旧固件报 <code>begCollection value-length 必须为 0，实际 59</code>；烧后 <code>PARSE_OK 94 项</code></td></tr>
+<tr><td>1 / 3 / 5 页合成作业</td><td><code>pages=N;convert=OK</code>、<code>rep=3507×N</code>；页头/页尾/FF 各 N 个，UEL 恰好 1 个</td></tr>
+<tr><td>真实取证 2 页作业</td><td>999,792 B（chunked 489 块）→ <code>captured=999792</code>、<code>pages=2</code>、<code>out_bytes=751339</code></td></tr>
+<tr><td>真实 Mopria 多页</td><td>1,301,198 B → <code>pages=2</code>、<code>rep=7014/3916</code>、<code>convert=OK</code>、<code>out_bytes=1,165,587</code></td></tr>
+<tr><td>实体 2 页打印</td><td><code>printed_total</code> 增量与 <code>out_bytes</code> 精确相等、<code>pending=0</code>、用户确认出 2 张纸</td></tr>
+<tr><td>Mopria 请求形态</td><td>1.1 / 2.0 / Expect100 / 长 body 分段 / 80 代理，全部 200 OK，零 RST，版本正确回显</td></tr>
+</table>
+</section>
+
+<!-- ================= 3 ================= -->
+<section id="s3">
+<h2><span class="num">03</span>技术特性与实现要点</h2>
+
+<div class="grid2">
+  <div class="box"><h4>① 网络与服务发现</h4><ul>
+    <li>STA（DHCP 被动 IP）+ SoftAP 常开，双通道等价可用</li>
+    <li>mDNS：<code>_ipp._tcp</code> / <code>_ipps._tcp</code>，支持 QU / legacy 单播应答</li>
+    <li>AirPrint TXT、WSD（UDP 3702 + <code>/StableWSDiscoveryEndpoint</code> HTTP Probe）</li>
+    <li>IPP 631、80 端口 IPP 反向代理、LPD 515、RAW TCP 9100</li>
+  </ul></div>
+  <div class="box"><h4>② IPP 协议兼容</h4><ul>
+    <li><code>Get-Printer-Attributes</code> 严格符合 RFC 8010：集合 <code>begCollection vlen=0</code>，成员用 <code>memberAttrName</code> / <code>endCollection</code></li>
+    <li>IPP/1.1 与 2.0 版本回显；<code>Expect: 100-continue</code>；chunked 请求体</li>
+    <li>非文档类操作按 <code>Content-Length</code> 完整 drain body，避免 lwIP RST 丢弃响应</li>
+    <li><code>Get-Jobs</code> / <code>Print-Job</code> / <code>requested-attributes</code> 清单回显</li>
+  </ul></div>
+  <div class="box"><h4>③ PWG Raster → PCL3GUI</h4><ul>
+    <li>PWG 5102.4 §4.4：每行 1 Byte 重复计数；<code>n&lt;128</code> 重复、<code>n&gt;128</code> 字面量 —— <b>与 TIFF PackBits 语义相反</b>（这是顶部黑块的根因）</li>
+    <li>8bpp sGray、2480×3507 @300dpi → 600dpi，x2/y2 放大</li>
+    <li>输出 HP 同构序列：<code>ESC*b#W</code>、<code>ESC*b#Y</code>、Mode2 RLE、<code>ESC*rC</code> + FF、<code>ESC E</code> + UEL</li>
+    <li>页头字段按 CUPS <code>cups_page_header2_t</code> 偏移读取（W@372、H@376、bpp@388、bpl@392、dpi@276）</li>
+  </ul></div>
+  <div class="box"><h4>④ 多页状态机</h4><ul>
+    <li>页尾后不停止，进入「等待下一页页头」，把跨 512B 分块的页头前缀转存</li>
+    <li>首页带 <code>RaS2</code> 文件同步字，后续页直接 <code>PwgRaster</code>；补 4B 伪同步字归一化后复用同一套校验</li>
+    <li>页尾 <code>*rC + FF</code> 与作业尾 <code>ESC E + UEL</code> 拆分：单页字节流不变，多页中间不夹 UEL</li>
+    <li><code>/status</code> 汇总 <code>pages=N</code></li>
+  </ul></div>
+  <div class="box"><h4>⑤ 稳定性与资源</h4><ul>
+    <li>PSRAM 承载 2MB×2 捕获缓冲；发送固定 1024B 分片绕开 lwIP 5760B 窗口</li>
+    <li>httpd LRU purge + 5s 超时，防半开连接耗尽槽位</li>
+    <li>修首包补读堆越界、<code>qlog_add()</code> JSON 转义、URI 注册返回值检查</li>
+    <li>禁用 BLE 初始化规避 Bluedroid bootloop</li>
+  </ul></div>
+  <div class="box"><h4>⑥ 可观测诊断</h4><ul>
+    <li><code>ipp_http</code> 记录 <code>src=</code> 来源 IP / op / cl / chk / exp / sync / 首 16 字节 hex</li>
+    <li><code>ippops</code>、<code>ipp_req</code>、<code>http404</code>、<code>mdns_q</code> / <code>mdns_u</code></li>
+    <li><code>ipp_last_job.extra</code> 含 <code>hdr / pwgmode / rep / rows / convert / pages / batch</code></li>
+    <li><code>/lastjob</code> / <code>/lastout</code> 可完整取回输入与输出字节流做离线重放</li>
+  </ul></div>
+</div>
+
+<h3>V1.0 的「纸张规格自适应」边界（2026-11-07 实机对照）</h3>
+<p>这是 V1.0 最重要的能力边界，也是 V1.1 的立项依据。结论是<b>一半自适应、一半写死，且可用规格主要被 IPP 能力声明锁住</b>。用 4 组合成作业（模拟模式、不耗纸）实测：</p>
+<table>
+<tr><th>输入页头</th><th>诊断输出</th><th>实际 PCL 命令</th></tr>
+<tr><td>A：2480×3507, 8bpp, 300dpi, 595pt</td><td><code>out=600dpi,x2,y2,W2480-&gt;4960</code></td><td><code>&amp;u600D / *t600R / &amp;l26A / *r4960S</code></td></tr>
+<tr><td>B：1200×1600, 1bpp, 600dpi, 612pt</td><td><code>out=600dpi,x1,y1,W1200-&gt;1200</code></td><td><code>&amp;u600D / *t600R / &amp;l2A / *r1200S</code></td></tr>
+<tr><td>C：1000×1400, 8bpp, 200dpi, 595pt</td><td><code>out=600dpi,x2,y2,W1000-&gt;2000</code></td><td><code>&amp;u600D / *t600R / &amp;l26A / *r2000S</code></td></tr>
+<tr><td>D：800×1100, 8bpp, 150dpi, 595pt</td><td><code>out=600dpi,x2,y2,W800-&gt;1600</code></td><td><code>&amp;u600D / *t600R / &amp;l26A / *r1600S</code></td></tr>
+</table>
+<ul>
+  <li><b>自适应：</b>宽 W / 高 H / 位深 / <code>bpl</code> 全部读自页头（@372/@376/@388/@392），<code>*r…S</code> 与行数随之变化；8/24bpp 经 4×4 Bayer 抖动降为 1bpp。</li>
+  <li><b>写死：</b>输出恒 600dpi（<code>DS_OUT_DPI 600</code>，DJ2130 原生光栅步进，不能跟随输入）；能力声明仅 A4 + 300dpi + <code>image/pwg-raster</code>。</li>
+  <li><b>半自适应缺陷：</b>缩放只有 1× / 2× 两档（<code>600/src_dpi &gt;= 2 ? 2 : 1</code>）——150dpi 应 ×4 却只 ×2，内容只铺半页；1200dpi 应降采样却 ×1，溢出纸外。输入 dpi 白名单仅 150/300/600/1200，其它回退 300。</li>
+  <li><b>纸型粗判：</b>只看页宽 pt（≤605 → <code>&amp;l26A</code> A4，否则 <code>&amp;l2A</code> Letter），不看高度、不看作业 <code>media</code> 属性；B5 / 信封 / 自定义尺寸无对应命令。</li>
+  <li><b>被忽略字段：</b><code>Margins</code> / <code>ImgBox</code> / <code>Duplex</code> / <code>Tumble</code> / <code>NumCopies</code> / <code>Orientation</code> / <code>cupsPageSizeName</code> 均不参与；顶部光标固定 <code>*p0Y</code>，输出恒 1bpp 黑白。</li>
+</ul>
+<p class="note">正常客户端因能力声明只给 A4/300dpi，不会触发上述异常分支；这些是「客户端不理会声明、直接发别的规格」时的行为，V1.0 未做端到端实机验收。<b>V1.1 已把「有理数缩放 + 纸型查表 + 按纸面 600dpi 几何居中补白/裁剪」补齐</b>，实现与验收见第 6 章；V1.0 已铺满纸面的作业在 V1.1 中输出逐字节不变。</p>
+
+<h3>几个容易踩的坑（已沉淀为经验）</h3>
+<table>
+<tr><th style="width:230px">坑</th><th>正确做法</th></tr>
+<tr><td>集合属性编码</td><td>RFC 8010 §3.1.6 Figure 6：<code>begCollection</code> 的 value-length <b>必须为 0</b>，<b>没有</b> 4 字节 member-attributes-count；曾误加计数导致严格客户端（Mopria/HP）解析失败</td></tr>
+<tr><td>验证脚本自证</td><td>旧 <code>verify_ipp_strict.py</code> 按错误假设跳过 59 字节整段，属于自证式验证；已重写为逐成员解析并做负向对照</td></tr>
+<tr><td>换页符分节</td><td>不能用裸 <code>0x0C</code>（PCL 命令里也有 13 个），要用 <code>ESC&amp;l-2H</code> / <code>ESC*rC</code></td></tr>
+<tr><td>页头边界</td><td>第二页页头起点在 <code>PwgRaster</code> 处；前面 4 字节 <code>7F FF 2F FF</code> 是上一页末行 RLE 数据，按错位置会整体偏移 4B</td></tr>
+<tr><td>lwIP RST</td><td>未读完 <code>Content-Length</code> 就 <code>close()</code> 会丢弃已发响应，必须 drain</td></tr>
+<tr><td>ESP-IDF httpd</td><td>不支持客户端 chunked 请求体；<code>max_uri_handlers</code> 不足会静默 404</td></tr>
+</table>
+</section>
+
+<!-- ================= 4 ================= -->
+<section id="s4">
+<h2><span class="num">04</span>使用说明</h2>
+
+<h3>4.1 上电与连接</h3>
+<ol>
+  <li>把 <strong>HP DeskJet 2130 的 USB 线接到 ESP32-S3 的 USB Host 口并给打印机上电</strong>。当前归档时打印机是离线的，必须接上。</li>
+  <li>板子上电后自动以 DHCP 连入 Wi-Fi（被动 IP），同时常开 AP <code>ESP32-Printer</code>（<code>192.168.4.1</code>）。</li>
+  <li>浏览器打开 <code>http://&lt;STA_IP&gt;/status</code> 或 <code>http://esp32-printer.local/status</code>。</li>
+  <li>确认 <code>printer_connected=true</code>、<code>vid=0x03F0</code>、<code>pid=0xE111</code>、<code>sim=false</code>。</li>
+</ol>
+
+<h3>4.2 三条已验收的打印路径</h3>
+<table>
+<tr><th style="width:180px">客户端</th><th style="width:100px">状态</th><th>操作与备注</th></tr>
+<tr><td>Android WPS</td><td><span class="tag g">已验收</span></td><td>直接选网络打印机 <code>ESP32-Printer</code> 打印；用户确认 A4 纸张正常。这是最早闭环的主线。</td></tr>
+<tr><td>Mopria Print Service<br>+ Adobe Reader</td><td><span class="tag g">已验收</span></td><td>能发现、能加入、能打印，多页正常。若改过固件，建议<strong>删除旧条目后重新搜索添加</strong>。面朝上出纸，多页纸叠见 4.6。</td></tr>
+<tr><td>电脑 WPS / Windows</td><td><span class="tag g">已验收</span></td><td>走无线局域网的网络打印机（<code>ipp://&lt;IP&gt;:631/ipp/print</code>）打印正常。</td></tr>
+<tr><td>HP Print Service / HP Smart</td><td><span class="tag r">已放弃</span></td><td>官方插件路线不再维护；请用上面三条路径。</td></tr>
+</table>
+
+<h3>4.3 打印前自检（<code>/status</code> 关键字段）</h3>
+<table>
+<tr><th style="width:190px">字段</th><th style="width:150px">期望</th><th>异常时含义</th></tr>
+<tr><td><code>printer_connected</code></td><td><code>true</code></td><td>USB 打印机未接/未开机；IPP 会上报 offline</td></tr>
+<tr><td><code>sim</code></td><td><code>false</code></td><td>模拟模式开着，不会真正出纸（调试用）</td></tr>
+<tr><td><code>prnid</code> / <code>y_mode</code></td><td><code>0</code> / <code>0</code></td><td>调试开关被改动，恢复默认</td></tr>
+<tr><td><code>http404</code></td><td>空</td><td>有客户端请求了未注册的 URI，需核对路径</td></tr>
+<tr><td><code>ipp_last_job.extra</code></td><td><code>convert=OK</code></td><td><code>INCOMPLETE</code> / <code>rowfull</code> 表示解码未跑完或缓冲异常</td></tr>
+<tr><td><code>ipp_last_job.extra.pages</code></td><td>= 文档页数</td><td>少页时先看 <code>captured</code> 是否等于 <code>bytes</code>（是否被 2MB 上限截断）</td></tr>
+<tr><td><code>ipp_http</code> 的 <code>src=</code></td><td>手机 IP</td><td>只有 PC IP 说明手机根本没连上 631，问题在发现/寻址</td></tr>
+</table>
+
+<h3>4.4 诊断端点速查</h3>
+<table>
+<tr><th style="width:250px">端点</th><th>用途</th></tr>
+<tr><td><code>/status</code></td><td>总览 JSON（网络、USB、作业、诊断日志）</td></tr>
+<tr><td><code>/lastjob?off=N&amp;len=M</code></td><td>取回客户端提交的作业原文；分片上限 1024 B，总数看响应头 <code>X-Doc-Total</code></td></tr>
+<tr><td><code>/lastout?off=N&amp;len=M</code></td><td>取回桥实际送往 USB 的 PCL3GUI 流，同上</td></tr>
+<tr><td><code>/sim?on=1</code> / <code>/sim?on=0</code></td><td>开/关模拟模式（不耗纸）。<b>用完务必关回 false</b></td></tr>
+<tr><td><code>/pwgmode?mode=0|1</code></td><td>PWG 解码语义切换，<b>正常使用保持 0</b></td></tr>
+<tr><td><code>/paper?mode=0|1</code>（V1.1）</td><td>扩展纸型/分辨率能力声明。<b>默认 0 = V1.0 能力集</b>；置 1 后需在客户端删除并重加打印机</td></tr>
+<tr><td><code>/paper?lock=0|1</code>（<b>V1.2</b>）</td><td><b>A4 锁定，默认 1</b>：非 A4 输入也按 A4 打印范围输出 <code>ESC&amp;l26A</code>；置 0 恢复按输入纸型自适应（换 Letter/A5 纸、跑基准回归时用）。可与 <code>mode</code> 同时使用，不带参数即查询状态</td></tr>
+<tr><td><code>/prnid</code>、<code>/pcly</code></td><td>运行时身份 / Y 轴模式（调试开关，保持 0）</td></tr>
+<tr><td><code>/wake</code>、<code>/busreset</code></td><td>USB 唤醒、总线复位</td></tr>
+<tr><td><code>/</code>、<code>/print</code>、<code>/test</code>、<code>/infopage</code></td><td>首页、打印页、测试页、信息页</td></tr>
+<tr><td><code>/StableWSDiscoveryEndpoint/...</code></td><td>WSD Probe（供 Mopria / Windows 发现，勿删）</td></tr>
+<tr><td><code>/ipp/print</code>（80 端口）</td><td>IPP 反向代理，兜底误发到 80 的客户端</td></tr>
+</table>
+
+<h3>4.5 常见故障排查</h3>
+<table>
+<tr><th style="width:210px">现象</th><th>优先看什么</th><th>处理方向</th></tr>
+<tr><td>发现不到打印机</td><td><code>sta_connected</code>、<code>mdns_q</code>、<code>mdns_u</code></td><td>确认同一网段、mDNS 未被阻断；或直连 AP <code>ESP32-Printer</code></td></tr>
+<tr><td>能发现但连不上</td><td><code>http404</code>、<code>ipp_http</code></td><td>看是否 404 / URI 未注册 / 请求形态异常</td></tr>
+<tr><td>Mopria「目前无法使用」</td><td><code>ippops</code> 是否只有 <code>000B</code>、<code>exp=1</code>、<code>sync</code></td><td>检查 Expect100 / 长 body 是否 drain、版本回显、集合编码；必要时删条目重加</td></tr>
+<tr><td>完全不出纸</td><td><code>printer_connected</code>、<code>sim</code>、<code>out_bytes</code></td><td>接上 USB 打印机、关模拟模式、看 <code>convert</code> 是否 OK</td></tr>
+<tr><td>顶部黑块 / 花屏</td><td><code>pwgmode</code></td><td>应为 0（PWG 5102.4 语义）；<code>mode=1</code> 是错误对照</td></tr>
+<tr><td>多页只出一页</td><td><code>pages=N</code>、<code>rep</code>、<code>captured</code> vs <code>bytes</code></td><td>页头是否未识别、数据是否被捕获上限截断</td></tr>
+<tr><td>纸叠看起来倒序</td><td>物理出纸方向</td><td>面朝上出纸的正常堆叠，<b>固件不改</b>；见 4.6</td></tr>
+<tr><td>不确定运行的固件版本</td><td><code>/status</code> 的 <code>fw_ver</code></td><td><code>"ESP32Print V1.2.2"</code> 即当前版本（另有 <code>a4_lock</code> / <code>bus_pwr_err</code> / <code>ipp_job_attrs</code>）；<code>"ESP32Print V1.2.1"</code> 即 V1.2.1；<code>"ESP32Print V1.2"</code> 即 V1.2；<code>V1.1</code> 即 V1.1；无该字段的 JSON 即 V1.0</td></tr>
+<tr><td><b>手机端 A4 页留白不对称 / 整页缩小</b></td><td><code>/lastjob</code> 页头 <code>PageSize</code>、<code>ipp_last_job.extra</code> 的 <code>W=/H=</code>、<code>/lastout</code> 页头</td><td>若 <code>612×792pt</code> / <code>2550×3300</code> 说明<b>走的是 WPS 自研直连栈</b>（内置 Letter 画布，与缓存无关）。<b>V1.2 默认 A4 锁定已保证输出 <code>ESC&amp;l26A</code></b>；要让内容恢复 1:1，改用「WPS → 更多打印方式 → 系统打印服务 → 纸张选 ISO A4」或 Mopria 手填条目，确认发出 <code>595×842pt</code> / <code>2480×3508</code> 光栅。清缓存 / 删重加 / 卸载重装均实测无效，详见 6.8</td></tr>
+<tr><td>选了别的纸张后打印异常</td><td><code>ipp_last_job.extra</code> 的 <code>v11:range=…</code>、<code>/status media_ext</code></td><td>V1.1 自适应仅按纸张物理尺寸，不读 <code>Margins/ImgBox</code>；先 <code>/paper?mode=0</code> 回到已验收能力集，必要时按 6.1 回退 V1.0</td></tr>
+<tr><td><code>/status</code> JSON 解析失败</td><td><code>mdns_q</code> 中的引号/控制字符</td><td>已由 <code>qlog_add()</code> 转义修复</td></tr>
+<tr><td>首页「PJL：未知/不支持」</td><td><code>pjl_code=-2</code>、<code>pjl_raw=""</code>，且 <code>printer_connected=true</code></td><td><b>正常现象，无需处理</b>：DJ2130 是 PCL3GUI 主机型低端喷墨机，不回 <code>@PJL INFO STATUS</code>。只影响卡纸/缺纸告警，不影响打印；IPP 的 <code>printer-state</code> 按 USB 连接状态判定，与 PJL 无关</td></tr>
+<tr><td>首页「蓝牙：未连接」</td><td><code>bt_connected=false</code></td><td><b>准确说是「已禁用」</b>：11-06 为规避 Bluedroid bootloop 注释掉 <code>bt_spp_init()</code>。ESP32-S3 也只有 BLE 无 SPP，安卓系统配对本就不可用。改用 WiFi / 热点 <code>192.168.4.1</code> 打印</td></tr>
+<tr><td>审计脚本报 3 项不合规</td><td><code>printer-state=5</code> / <code>accepting=false</code> / <code>offline</code></td><td>先确认 USB 打印机是否接上：源码按 <code>connected ? 3 : 5</code> 如实上报，离线时的 3 项提示不是固件缺陷，接上即恢复</td></tr>
+</table>
+
+<h3>4.6 已知限制与注意事项</h3>
+<div class="grid2">
+  <div class="box"><h4>使用层</h4><ul>
+    <li><b>页序：</b>DJ2130 打印面朝上出纸，先出的页被压在下面，拿起纸叠像「倒序」。打印顺序本身是正序。要纸叠正序：从最底下一张起理正；或用页码范围分两次打（先末页后首页）；或电脑端打印对话框勾「逆序打印」。安卓 Mopria 无此开关。</li>
+    <li><b>USB 离线：</b>IPP 会如实报 <code>stopped/offline</code>，客户端可能显示不可用，接上打印机即恢复。</li>
+    <li><b>模拟模式：</b><code>/sim?on=1</code> 用完必须关。</li>
+    <li><b>两条手机打印栈纸型不同：</b>系统打印服务 / Mopria 通道输出 A4 光栅（四边约 10 mm）；WPS 自动发现的「无线 ESP32print 打印机」走自研直连栈，按内置 Letter 画布把 A4 源页缩到约 0.82~0.87 倍（<b>与缓存无关，2026-11-08 定案，见 6.8</b>）。<b>优先用 WPS 的「更多打印方式 → 系统打印服务」或手填 Mopria 条目</b>；V1.2 的 A4 锁定只保证输出页头/走纸按 A4，无法还原客户端那次缩放。</li>
+    <li><b>页数疑点：</b>明细页脚「第 1 页 共 3 页」但本次作业 <code>pages=2</code>，原文档总页数未最终确认；若确实缺页属另一个问题。</li>
+  </ul></div>
+  <div class="box"><h4>固件层</h4><ul>
+    <li>JOB / OUT 捕获各 2 MB，超大作业取证会截断（不影响打印本身）。</li>
+    <li>80 端口 IPP 代理应答内容正确，但 httpd 未及时关连接，按 EOF 读的客户端会等到超时；按 <code>Content-Length</code> 读的正常，Mopria 实际走 631。</li>
+    <li>BLE 打印服务<b>已禁用</b>（非「未连接」）：11-06 注释 <code>bt_spp_init()</code> 规避 Bluedroid bootloop；且 ESP32-S3 只有 BLE 无经典 SPP，系统配对不可用。替代方案是常开的 SoftAP 热点。</li>
+    <li>首页 PJL 恒为「未知/不支持」属 DJ2130 设备特性（不回 <code>@PJL</code>），<b>不影响打印</b>；型号/序列号显示 <code>-</code> 是 <code>PRN_READ_STRINGS=0</code> 刻意关闭 USB 字符串读取，属另一件事。</li>
+    <li><code>PRN_MOPRIA_CERTIFIED=0</code>（实测可用，未声明认证）。</li>
+    <li>HP 官方插件路线已放弃；<code>prnid</code>/<code>pcly</code>/<code>pwgmode</code> 为调试开关，正常使用保持 0。</li>
+    <li><b>USB Host 无看门狗</b>：<code>s_mux</code> 用 <code>portMAX_DELAY</code>，极端情况下客户端任务死锁会让 <code>usb_scan_count</code> 冻结、<code>/busreset</code> 无效，只能给板卡断电重启；<b>V1.2.1 已补电源循环兜底与掉线自愈</b>，见 6.6。</li>
+  </ul></div>
+</div>
+
+<h3>4.7 常用命令（供后续维护）</h3>
+<p><b>编译：</b>Git Bash 下 <code>idf.py</code> 是空操作，必须用 PowerShell；完整环境变量见 <code>build_now.ps1</code> 与工作日志 11-02 / 11-04。</p>
+<pre># 烧录（COM4，ESP32-S3，16MB flash）
+python -m esptool --chip esp32s3 --port COM4 -b 460800 \
+  --before default_reset --after hard_reset write_flash \
+  --flash-mode dio --flash-size 16MB --flash-freq 80m \
+  0x0 build/bootloader/bootloader.bin \
+  0x8000 build/partition_table/partition-table.bin \
+  0x10000 build/esp32_s3_print_bridge.bin
+
+# 只读验证
+python verify_ipp_strict.py 192.168.0.104 631     # 严格 IPP / 集合编码
+python audit_ipp_compat.py 192.168.0.104         # 能力应答审计（USB 离线时会有 3 项正常提示）
+python verify_multipage_pwg.py 192.168.0.104 3   # 多页作业，默认 sim 不耗纸并自动恢复
+python e2e_pwg_selftest.py                      # PWG 合成自测</pre>
+</section>
+
+<!-- ================= 5 ================= -->
+<section id="s5">
+<h2><span class="num">05</span>交付物清单</h2>
+<table>
+<tr><th style="width:170px">类别</th><th>文件 / 位置</th></tr>
+<tr><td>源码</td><td><code>esp32-s3-wifi-bt-print-bridge/main/*.c|h</code>：V1.0 冻结时 8,495 行，V1.1 现为 8,785 行（新增 <code>fw_version.h</code>）</td></tr>
+<tr><td>固件 V1.0 基线</td><td><code>release/ESP32Print_V1.0/</code>（三段 bin + <code>manifest.json</code> + 构建烧录日志），app 969,136 B、SHA256 <code>86db5525…</code></td></tr>
+<tr><td><b>固件 V1.1</b></td><td><code>release/ESP32Print_V1.1/</code>（三段 bin + <code>manifest.json</code> + <code>build_v11.log</code> / <code>flash_v11.log</code> + 回归脚本），app 972,064 B、SHA256 <code>13243889…</code>；<code>release/v11_baseline/</code> 存 3 份 V1.0 基准输出</td></tr>
+<tr><td><b>固件 V1.2（可回退）</b></td><td><code>release/ESP32Print_V1.2/</code>（三段 bin + <code>manifest.json</code> + <code>build_v12.log</code> / <code>flash_v12.log</code> + <code>verify_v12_regression.py</code>），app 973,040 B、SHA256 <code>ba1d8064…</code></td></tr>
+<tr><td><b>固件 V1.2.1（可回退）</b></td><td><code>release/ESP32Print_V1.2.1/</code>（三段 bin + <code>manifest.json</code> + <code>build_v121.log</code> / <code>flash_v121.log</code> + <code>verify_v121_regression.py</code> / <code>verify_v121_usb_recovery.py</code>），app 974,288 B、SHA256 <code>141f5171…</code></td></tr>
+<tr><td><b>固件 V1.2.2（当前）</b></td><td><code>release/ESP32Print_V1.2.2/</code>（三段 bin + <code>manifest.json</code> + <code>build_v122.log</code> / <code>flash_v122.log</code> + <code>verify_v122_regression.py</code> / <code>verify_v122_usb_recovery.py</code> / <code>verify_v122_job_attrs.py</code>），app 975,216 B、SHA256 <code>147dc544…</code></td></tr>
+<tr><td>构建/烧录证据</td><td><code>build_mpage.log</code>、<code>flash_mpage.log</code>（V1.0）；<code>build_v11.log</code>、<code>flash_v11.log</code>（V1.1）；<code>release/build_v12.log</code>、<code>release/ESP32Print_V1.2/flash_v12.log</code>（V1.2）</td></tr>
+<tr><td>验证脚本</td><td><code>verify_ipp_strict.py</code>（V1.2 起支持嵌套集合）、<code>audit_ipp_compat.py</code>、<code>verify_multipage_pwg.py</code>、<code>e2e_pwg_selftest.py</code>、<code>verify_v11_regression.py</code>、<b><code>verify_v12_regression.py</code></b></td></tr>
+<tr><td>作业取证</td><td><code>mopria_multipage_full.bin</code>（1,301,198 B）、<code>mopria_multipage_lastout.bin</code>（1,165,587 B）、<code>mopria_lastjob_524k.bin</code>、<code>hp_golden_full.bin</code></td></tr>
+<tr><td>渲染取证图</td><td><code>pages_received_order.png</code>、<code>full_p1.png</code> / <code>full_p2.png</code>、<code>footer_p1.png</code> / <code>footer_p2.png</code></td></tr>
+<tr><td>工作日志</td><td><code>.workbuddy/memory/2026-10-28.md ~ 2026-11-08.md</code></td></tr>
+<tr><td><b>日常打印操作卡</b></td><td><code>ESP32Print_日常打印操作卡.html</code> / <code>.pdf</code>（工作区根目录，<b>A4 单页</b>、可离线打开或直接打印/转发）。面向非技术使用者：正确打印通道、30 秒自检、走错通道的纸面判据、故障速查、禁止事项、管理员备忘。依据 6.8 定案，2026-11-08 20:37 产出并验证 <code>/Count=1</code> / MediaBox A4</td></tr>
+<tr><td>本归档</td><td><code>ESP32打印桥_项目收尾归档.html</code>（工作区根目录，可离线打开）</td></tr>
+</table>
+<div class="note"><b>一句话结论：</b>V1.0 已字节级冻结为可回退基线；V1.1 增加按纸张规格自适应打印范围；<b>V1.2 从桥侧修复 A4 渲染错配</b>——补 <code>media-col-default</code> / <code>PAPER:A4</code> 声明，并以默认开启的「A4 锁定」保证即使客户端仍发 Letter 光栅，输出页头、打印范围与走纸都按 A4。V1.0 三个基准与 V1.1 八组规格在 <code>lock=0</code> 下逐字节不变；<b>V1.2.1 进一步加固 USB Host 自愈，打印语义不变</b>（见 6.6）；<b>V1.2.2 新增 IPP job 属性诊断，用于查实客户端到底有没有声明 A4</b>（见 6.7）；<b>纸型问题已于 6.8 最终定案</b>：Letter 来自 WPS 自研直连栈的画布决策，清缓存 / 删重加 / 卸载重装 / 桥冷启动全部无效，桥侧不再改动，日常打印改走系统打印服务 / Mopria。仍需人工处理的只剩「面朝上出纸的纸叠整理」。</div>
+</section>
+
+<!-- ================= 6 ================= -->
+<section id="s6">
+<h2><span class="num">06</span>版本管理</h2>
+<table>
+<tr><th style="width:150px">版本</th><th style="width:160px">状态</th><th>内容与定位</th></tr>
+<tr><td><b>ESP32Print V1.0</b></td><td>已验收 · 字节级冻结</td><td>11-07「多页修复稳定版」。三条客户端路径全通、Mopria 可加入可打印、1/3/5 页合成与真实多页取证验收、严格 IPP 解析 PARSE_OK。<b>不再修改</b>，作为可回退基线。</td></tr>
+<tr><td><b>ESP32Print V1.1</b></td><td>已完成 · 已验收 · 可回退</td><td>根据客户端发来的纸张规格<b>自动适应打印范围</b>：有理数缩放、纸型查表、按纸面 600dpi 几何居中补白/裁剪。<code>fw_ver="ESP32Print V1.1"</code>。详见 6.2 ~ 6.4。</td></tr>
+<tr><td><b>ESP32Print V1.2</b></td><td>已验收 · 可回退</td><td>桥侧修复 A4 渲染错配：补 <code>media-col-default</code> 嵌套集合 + 1284 ID <code>PAPER:A4</code>；新增<b>默认开启的 A4 锁定</b>，非 A4 输入也按 A4 打印范围输出 <code>ESC&amp;l26A</code>。<code>fw_ver="ESP32Print V1.2"</code>、<code>a4_lock=1</code>。详见 6.5。</td></tr>
+<tr><td><b>ESP32Print V1.2.1</b></td><td>已验收 · 可回退</td><td>USB Host 自愈加固（打印/渲染语义零改动）：root port 电源循环强制重新上电并暴露失败码、总线全空时允许有限次运行时自愈、连续 <code>ESP_ERR_NOT_FOUND(263)</code> 立即清除假在线。<code>fw_ver="ESP32Print V1.2.1"</code>、<code>/status</code> 增 <code>bus_pwr_fail</code> / <code>bus_pwr_err</code> / <code>offline_resets</code>。详见 6.6。</td></tr>
+<tr><td><b>ESP32Print V1.2.2</b></td><td><b>当前运行 · 已烧录 · 已验收</b></td><td>仅新增诊断、打印/渲染语义零改动：抓取 Print-Job 的 job template 属性，经 <code>/status</code> 的 <code>ipp_job_attrs</code> 暴露客户端是否在 IPP 层声明纸型；无 media 属性时以 <code>NO_MEDIA_ATTR</code> 结尾，覆盖 chunked / 非 chunked 两条路径。<code>fw_ver="ESP32Print V1.2.2"</code>。详见 6.7。</td></tr>
+</table>
+
+<h3>6.1 V1.0 冻结清单与回退</h3>
+<p>冻结目录：<code>esp32-s3-wifi-bt-print-bridge/release/ESP32Print_V1.0/</code>，含 <code>manifest.json</code>、三段固件、<code>build_mpage.log</code> / <code>flash_mpage.log</code>。</p>
+<table>
+<tr><th>文件</th><th>烧录偏移</th><th>大小</th><th>SHA256</th></tr>
+<tr><td><code>bootloader.bin</code></td><td><code>0x0</code></td><td>21,008 B</td><td><code>4dfb662081f6c535...903ced8552a77</code></td></tr>
+<tr><td><code>partition-table.bin</code></td><td><code>0x8000</code></td><td>3,072 B</td><td><code>89f5b94d4a5badc...e268cfbf50406a6bc891073</code></td></tr>
+<tr><td><code>esp32_s3_print_bridge.bin</code></td><td><code>0x10000</code></td><td>969,136 B（0xEC9B0）</td><td><code>86db55252fb9d5ec...e721e6468433388355ed379</code></td></tr>
+</table>
+<p>回退：进入该目录后执行 <code>manifest.json</code> 里的 <code>rollback_command</code>（COM4，三段写入，<code>--after hard_reset</code>）。V1.0 冻结时<b>未改动任何源码、未编译、未烧录</b>，固件仍为设备上运行的原版。</p>
+
+<h3>6.2 V1.1 实现内容</h3>
+<p><b>需求原文：</b>「能够根据发来的纸张规格自动适应打印范围」——以客户端实际发来的 PWG/URF 页头规格为输入，自动决定输出光栅宽、行数、缩放比例与 PCL 纸型命令，不再只对 300dpi A4 有效。</p>
+<div class="grid2">
+  <div class="box"><h4>已实现（<code>main/ipp_server.c</code>）</h4><ul>
+    <li><b>有理数缩放</b>：<code>x_num/x_den = 600/src_dpi</code> 约分后用 Bresenham 累加器展开。150dpi→×4、200dpi→×3、600dpi→×1、1200dpi→1/2 抽取；dpi 白名单由 4 档放开到 24~1200 任意值</li>
+    <li><b>纸型查表</b>：按 <code>PageSize[0/1]</code>（pt，1/72 英寸）匹配 A4(26) / Letter(2) / Legal(3) / A5(25) / Executive(1) / A3(27)，宽度权重更高，未知尺寸取最接近者；<code>&amp;l#A</code> 与 <code>*r#S</code> 都随规格变化</li>
+    <li><b>打印范围</b>：纸面换算成 600dpi 像素几何 <code>paper_w×paper_h</code>；内容窄/矮则<b>居中补白</b>（水平用 <code>xmap</code> 像素映射，垂直用 <code>pad_top</code> + 页尾补行），内容超界则<b>居中裁剪</b>；总输出行数严格等于纸面高</li>
+    <li><b>每页独立</b>：多页作业每页重新计算几何并重建映射表；页尾/作业尾拆分保持不变</li>
+    <li><b>版本与开关</b>：<code>main/fw_version.h</code>；<code>/status</code> 增 <code>fw_ver</code> / <code>media_ext</code>；首页标题带版本；<code>/paper?mode=0|1</code> 切换能力声明</li>
+    <li><b>回归保护</b>：内容在 600dpi 下已铺满纸面（差 &lt; 0.5%＋16px）时 <code>adapt=false</code>，逐字节走 V1.0 原路径</li>
+  </ul></div>
+  <div class="box"><h4>刻意不动 / 边界</h4><ul>
+    <li>输出仍固定 <b>600dpi</b>（DJ2130 原生光栅步进，硬件约束），输入 dpi 只影响缩放</li>
+    <li>输出仍为 <b>1bpp 黑白</b>；页序仍按用户决定不逆序；BLE 禁用、PJL 未知均不变</li>
+    <li>页头 <code>Margins</code> / <code>ImgBox</code> / <code>Orientation</code> / <code>Duplex</code> / <code>NumCopies</code> <b>仍不参与</b>：V1.1 以「纸张物理尺寸」而非页头边距框定范围；顶部光标仍为 <code>*p0Y</code></li>
+    <li>能力声明<b>默认仍是 A4 + 300dpi</b>（<code>/paper?mode=0</code>），保证 Mopria/WPS 已验收主线不变；置 1 才额外声明 Letter / Legal / A5 与 600dpi</li>
+    <li>输出宽上限 8192px、纸面高上限 20000 行；<code>xmap</code> 分配失败时自动降级为 V1.0 几何</li>
+  </ul></div>
+</div>
+
+<h3>6.3 V1.1 验收证据（2026-11-07 18:20 ~ 18:35 实机）</h3>
+<table>
+<tr><th style="width:210px">项目</th><th>结果</th></tr>
+<tr><td>编译 / 烧录</td><td>IDF 5.4 <code>BUILD_EXIT=0</code>；COM4 <code>FLASH_EXIT=0</code> + <code>Hash of data verified</code>；app <code>0xed520</code>／972,064 B（比 V1.0 大 2,928 B）</td></tr>
+<tr><td>版本自检</td><td><code>/status → fw_ver="ESP32Print V1.1"</code>、<code>media_ext=0</code>；首页标题 <code>ESP32Print V1.1 · 无线打印桥</code></td></tr>
+<tr><td><b>V1.0 基准逐字节</b></td><td>300dpi A4 8bpp（109,791 B）／Letter 8bpp（116,046 B）／A4 1bpp（2,924 B）三个作业，烧录前后 <code>/lastout</code> <b>完全相同</b>（脚本 <code>verify_v11_regression.py</code> 输出 3× PASS）</td></tr>
+<tr><td><b>真实 Mopria 双页作业</b></td><td>1,301,198 B 输入回放 → <code>pages=2;rows=3507/3507;convert=OK</code>，输出 1,165,587 B，SHA256 <code>21607662…b952b74fd7837c</code> 与 V1.0 时期取证文件 <b>逐字节相同</b></td></tr>
+<tr><td>多页回归</td><td>1 / 3 / 5 页合成作业全 PASS（页头/页尾/FF 各 N 个、UEL 1 个）；实体 2 页打印 <code>printed_total</code> 增量 8,908 = <code>out_bytes</code>、<code>pending=0</code></td></tr>
+<tr><td>新规格 8 组</td><td>150/200/600/1200dpi、Letter/Legal/A5、300dpi 小图：<code>&amp;l26A/2A/3A/25A</code>、<code>*r4958S / 5100S / 3496S</code>、行数 7008/6600/8400/4958 与纸面几何全部吻合（PCL <code>*b0W</code> 收尾行带来 +1 计数，一致）</td></tr>
+<tr><td>IPP 能力应答</td><td>严格解析 <code>PARSE_OK 94 项</code>（默认）／<code>111 项</code>（扩展，4 个 <code>media-size-supported</code> 集合 <code>vlen=0</code> 合规）；兼容性审计均为 <b>0 项不合规 / 0 项补充建议</b></td></tr>
+<tr><td>现场状态</td><td><code>sim=false</code>、<code>prnid=0</code>、<code>y_mode=0</code>、<code>media_ext=0</code>、<code>printer_connected=true</code>、<code>http404</code> 空</td></tr>
+</table>
+
+<h3>6.4 V1.1 使用与回退</h3>
+<ul>
+  <li><b>默认即用</b>：什么都不用改，能力声明与 V1.0 一致，所有已验收客户端行为不变；此时 V1.1 提供的是「客户端若发来别的规格也能正确铺满纸面」的被动容错。</li>
+  <li><b>让客户端真的能选规格</b>：访问 <code>http://192.168.0.104/paper?mode=1</code>，然后在 Mopria / 系统打印服务里<b>删除并重新添加打印机</b>（必须重新查询能力）。可用 <code>/status</code> 的 <code>media_ext=1</code> 确认；恢复用 <code>?mode=0</code>。<span class="warn">注意：扩展声明会让部分客户端改发 600dpi 光栅，作业体积与转换耗时上升；若出现兼容问题先切回 0。</span></li>
+  <li><b>诊断</b>：自适应作业的 <code>ipp_last_job.extra</code> 会多出 <code>v11:paper=…,code=…,px=…,sc=…,pad=…;</code> 与 <code>v11:range=宽x高,scale=分子/分母,pad=…,code=…;</code>；<b>没有 <code>v11:</code> 表示走了未改动的 V1.0 路径</b>。</li>
+  <li><b>回退 V1.0</b>：用 <code>release/ESP32Print_V1.0/</code> 三个 .bin，按 6.1 的偏移重新烧录即可；V1.0 没有 <code>fw_ver</code> 字段，可据此确认回退成功。</li>
+  <li><b>V1.1 产物</b>：<code>release/ESP32Print_V1.1/</code>（三段固件 + <code>manifest.json</code> + 构建/烧录日志 + 回归脚本）；基准输出留在 <code>release/v11_baseline/</code>。</li>
+</ul>
+<p class="note">未做端到端实机验收的部分：客户端「主动选 Letter/Legal/A5/600dpi」的真实 App 路径尚未目检（本轮 8 组规格均在模拟模式下验证转换链路与 PCL 命令，实体打印只做了 300dpi A4 双页）。这类规格的自适应结果建议在实际使用中再看一次纸面效果。</p>
+
+<h3>6.5 ESP32Print V1.2 · 桥侧 A4 渲染错配修复（2026-11-07 22:44）</h3>
+<p><b>需求原文：</b>「需要修复桥侧，大量打印基于 A4，不能一直使用 Letter，造成比例缩放失衡」。</p>
+<p><b>问题定位（逐字节取证）：</b>手机端 WPS 自动发现的「无线 ESP32print 打印机」条目，在桥已明确声明唯一 A4 尺寸（<code>media-default/supported=iso_a4_210x297mm</code>、<code>media-size-supported=21000×29700</code>）的情况下，仍在 PWG 页头写 <code>PageSize 612×792 pt</code> / <code>2550×3300@300dpi</code>（Letter）；桥按 V1.1 自适应忠实输出 <code>ESC&amp;l2A</code>，打在纸盒里的 A4 纸上形成 30/18/24/32 mm 的不对称留白与约 0.85 倍整页缩放。零耗纸对照实验证明桥<b>不固定输入纸型</b>：只改页头 <code>PageSize</code> 两个 uint32 就输出两种纸型，Letter 是客户端写进光栅的。</p>
+<div class="grid2">
+  <div class="box"><h4>已实现</h4><ul>
+    <li><b>能力补全</b>：<code>build_printer_attrs()</code> 补 <code>media-col-default</code>（RFC 8010 嵌套集合：<code>media-size=21000×29700</code>、<code>media-size-name=iso_a4_210x297mm</code>、四边 margin=0、source/type）；1284 <code>printer-device-id</code> 补 <code>CMD:</code> 与 <code>PAPER:A4</code>，与 mDNS TXT <code>papermax=isoC-A4</code> 三处口径统一</li>
+    <li><b>A4 锁定（默认开）</b>：<code>s_media_lock=1</code>，<code>ds_setup_geometry()</code> 只在输入纸型码 ≠ 26 时把几何强制为 A4(595×842pt)，输出 <code>ESC&amp;l26A</code> + <code>*r4958S</code> + A4 走纸行数；A4 输入一条分支都不进，逐字节不变</li>
+    <li><b>开关与诊断</b>：<code>/paper?lock=0|1</code>（与 <code>mode</code> 互不干扰）、<code>/status</code> 增 <code>a4_lock</code>、首页显示锁定状态、<code>ipp_last_job.extra</code> 增 <code>lock=N;</code></li>
+  </ul></div>
+  <div class="box"><h4>边界（必须知悉）</h4><ul>
+    <li>客户端把 A4 源页缩到约 82%~87% 塞进 Letter 光栅，发生在<b>手机渲染阶段</b>，桥无法无损还原这次缩放。锁定消除的是「Letter 页头打在 A4 纸上」的超宽裁切、走纸长度错配与不对称留白，<b>不是</b>把内容恢复 1:1</li>
+    <li>要让内容恢复 1:1，仍需客户端发出 A4 光栅：在系统打印服务层删除并重新添加打印机后，检查 <code>/lastjob</code> 是否 <code>595×842pt</code> / <code>2480×3508</code></li>
+    <li>补 <code>media-col-default</code> / <code>PAPER:A4</code> 对「添加打印机时」的客户端是<b>推测性修复，未做客户端实现级证明</b>；WPS 自动发现栈实测只轮询状态字段、不请求纸张能力，可能仍缓存 Letter —— 所以 A4 锁定才是硬兜底。<b>2026-11-08 补证（见 6.8）：该推测已证伪但无害</b> —— WPS 直连栈从不请求纸张能力，卸载重装、删条目重加、桥冷启动后仍按内置 Letter 画布渲染；Mopria 会请求并采纳桥的 A4 声明</li>
+    <li>换 Letter/A5 纸或跑 V1.0/V1.1 逐字节回归时须 <code>/paper?lock=0</code>；V1.2 默认 <code>lock=1 / mode=0</code>，重启后保持</li>
+  </ul></div>
+</div>
+<h4>验收（<code>verify_v12_regression.py</code>，ALL PASS · 0 项失败）</h4>
+<table>
+<tr><th style="width:210px">项目</th><th>结果</th></tr>
+<tr><td>编译 / 烧录</td><td>IDF 5.4 <code>BUILD_EXIT=0</code>；COM4 <code>FLASH_EXIT=0</code> + <code>Hash of data verified</code>；app <code>0xed8f0</code>／973,040 B（比 V1.1 大 976 B）</td></tr>
+<tr><td>能力应答</td><td>严格 RFC 8010（含嵌套集合）<code>PARSE_OK 107 项</code>（默认）／<code>124 项</code>（扩展）；<code>media-col-default</code> 内 A4 尺寸可读、<code>vlen=0</code> 合规；1284 ID 含 <code>PAPER:A4</code>；默认态无 <code>na_letter</code></td></tr>
+<tr><td>旧语义回归</td><td><code>lock=0</code> 下 V1.0 三个基准 <code>/lastout</code> <b>逐字节一致</b>（109,791 / 116,046 / 2,924 B），V1.1 八组新规格打印范围全部吻合</td></tr>
+<tr><td>锁定决定性对照</td><td>同一份 Letter 作业 <code>lock=1</code> 输出 <code>ESC&amp;l26A</code> + <code>*r4958S</code> + <code>v11:paper=612x792pt,code=26,px=4958x7017,pad=208</code>，<code>&amp;l2A</code> 计数 0；A4 作业在两种锁定态下 <code>/lastout</code> <b>逐字节相同</b></td></tr>
+<tr><td>实体出纸</td><td>Letter 规格带 10 mm 边框测试页 1 张：<code>convert=OK;rows=3300/3300</code>、<code>out_bytes=173,998</code>、USB 写出增量精确 173,998、<code>pending=0</code>、页头 A4</td></tr>
+<tr><td>现场状态</td><td><code>fw_ver="ESP32Print V1.2"</code>、<code>a4_lock=1</code>、<code>media_ext=0</code>、<code>sim=false</code>、<code>sta_ip=192.168.0.104</code>、打印机在线</td></tr>
+</table>
+<p class="note"><b>使用：</b>默认无需操作（<code>a4_lock=1</code>）。若要用非 A4 纸型，访问 <code>http://192.168.0.104/paper?lock=0</code> 关闭锁定，配合 <code>?mode=1</code> 扩展能力并在客户端删除重加打印机；恢复默认用 <code>/paper?mode=0&amp;lock=1</code>。<b>回退 V1.1</b>：用 <code>release/ESP32Print_V1.1/</code> 三段 bin 按相同偏移重烧；回退 V1.0 见 6.1。</p>
+</section>
+
+<section>
+<h3>6.6 ESP32Print V1.2.1 · USB Host 自愈加固（2026-11-08 09:53）</h3>
+<p><b>触发原因：</b>11-08 上午板卡 STA IP 从 <code>.104</code> 漂移到 <code>.102</code>，Windows 端口仍指向旧 IP，打印作业根本没送到桥；随后手动 <code>/busreset</code> 又让整条 USB 总线（含 HUB）从 3 个设备变成 0 个且再也不回来，只能串口硬复位。排查确认<b>不是打印机本体故障</b>，而是 <code>usb_host_lib_set_root_port_power()</code> 返回值无人兜底、且开机自愈把「总线全空」排除在外。<code>ipp_server.c</code> 在离线时上报 <code>printer-state=5 / offline</code> 是<b>正确行为</b>，客户端的「打印机异常」提示由此而来。</p>
+<div class="grid2">
+  <div class="box"><h4>已实现（打印/渲染语义零改动）</h4><ul>
+    <li><b>电源循环兜底</b>：检查 POWER_OFF / POWER_ON 返回值；POWER_ON 失败重试 3 次（间隔 200 ms），绝不把 root port 留在断电态；失败码写入 <code>bus_pwr_err</code></li>
+    <li><b>运行时掉线自愈</b>：曾连上过打印机、总线全空且持续 5 s 时，允许最多 3 次（冷却 30 s）电源循环。旧逻辑要求 <code>s_scan_n &gt; 0</code>，恰好漏掉这一情形</li>
+    <li><b>消除假在线</b>：连续 2 次 <code>ESP_ERR_NOT_FOUND(263)</code> 立即清 <code>s_connected</code>、关闭陈旧句柄并请求一次重枚举，不再出现「状态在线但写不进去」</li>
+    <li><b>诊断与配套</b>：<code>/status</code> 新增 <code>bus_pwr_fail</code> / <code>bus_pwr_err</code> / <code>offline_resets</code>；JSON 缓冲 3072 → 4096，避免叠加长 <code>mdns_q</code> 时截断</li>
+  </ul></div>
+  <div class="box"><h4>边界与运维</h4><ul>
+    <li>若 POWER_ON 连续失败（<code>bus_pwr_err != 0</code>），说明该硬件的 root port 电源控制不可靠，软件已到极限，仍需<b>串口硬复位或整机断电</b></li>
+    <li>已验证可复用的硬复位：<code>esptool.exe --port COM4 --after hard_reset chip_id</code>（COM4 = FTDI，COM3 是 CH343），等价于按板卡复位键，无需到现场</li>
+    <li><b>IP 漂移未从固件根治</b>（STA 仍走 DHCP）。Windows 端已改用 <code>esp32-printer.local</code> mDNS 端口自动跟随；彻底固定需在路由器按 MAC 做 DHCP 地址保留</li>
+    <li>手机端手填 <code>192.168.0.104</code> 的条目仍会失效，建议删除后走自动发现</li>
+  </ul></div>
+</div>
+<h4>验收（ALL PASS · 0 项失败）</h4>
+<table>
+<tr><th style="width:210px">项目</th><th>结果</th></tr>
+<tr><td>编译 / 烧录</td><td>IDF 5.4 <code>EXIT_CODE=0</code>；app <code>0xeddd0</code>／974,288 B（比 V1.2 大 1,248 B）、SHA256 <code>141f5171…</code>；COM4 <code>Hash of data verified</code></td></tr>
+<tr><td>功能回归</td><td><code>verify_v121_regression.py</code> ALL PASS：A 能力应答 13 项、B V1.0 三基准逐字节一致 + V1.1 八组规格、C A4 锁定、D 现场开关恢复默认</td></tr>
+<tr><td><b>自愈决定性对照</b></td><td><code>verify_v121_usb_recovery.py</code> ALL PASS：手动 <code>/busreset</code> 后 <b>2 秒</b> <code>usb_devices</code> 恢复为 3 且含 <code>03F0:E111</code>；<code>bus_reset 0→1</code>、<code>bus_pwr_fail=0</code>、<code>bus_pwr_err=0</code>、<code>offline_resets=0</code>、<code>/wake ok:true</code></td></tr>
+<tr><td>实体出纸</td><td>Windows 经 mDNS 端口打印 1 页：<code>printed_total</code> 1,214,801 → 1,234,286（<b>+19,485</b>）= <code>out_bytes</code> 19,485，<code>pending=0</code></td></tr>
+<tr><td>现场状态</td><td><code>fw_ver="ESP32Print V1.2.1"</code>、<code>sim=false</code>、<code>a4_lock=1</code>、<code>media_ext=0</code>、<code>sta_ip=192.168.0.102</code>、打印机在线</td></tr>
+</table>
+<p class="note"><b>发布目录：</b><code>release/ESP32Print_V1.2.1/</code>，含 <code>manifest.json</code>、三段 bin、<code>build_v121.log</code> / <code>flash_v121.log</code>、两个验收脚本及日志。<b>回退 V1.2</b>：用 <code>release/ESP32Print_V1.2/</code> 三段 bin 按相同偏移重烧（app <code>0xed8f0</code>）。</p>
+
+<h3>6.7 ESP32Print V1.2.2 · IPP job 属性诊断（2026-11-08 15:53）</h3>
+<p><b>要回答的问题：</b>手机 WPS 界面选了 A4，桥却收到 Letter 光栅 —— 客户端究竟有没有在 IPP 请求里写
+<code>media=iso_a4_210x297mm</code>？这能区分「客户端声明 A4 但渲染层改用 Letter」与「客户端根本没声明纸型」两种情况，
+决定后续该改客户端缓存、还是改桥侧能力协商。</p>
+<p><b>旧版盲区：</b>V1.2.1 及以前只记录 <code>Get-Printer-Attributes</code> 的 <code>requested-attributes</code>；
+Print-Job 的 operation / job 属性组在 <code>find_doc_start()</code> 之后被整体丢弃，桥只能看到 PWG 光栅页头，
+无法看到 IPP 层的纸型声明。WPS 自动发现条目用 <code>chunked=1</code> + IPP/1.1 <code>POST /ipp</code>，
+Mopria 手填条目用 IPP/2.0 <code>POST /ipp/print</code>，两条路径都必须覆盖。</p>
+<div class="grid2">
+  <div class="box"><h4>改动（只做诊断读取）</h4><ul>
+    <li><code>ipp_capture_job_attrs()</code>：按 RFC 8010 从偏移 8 遍历分隔符与属性，
+        <code>tag &lt; 0x10</code> 视为组分隔，遇 <code>0x03</code> 结束；<code>nameLen=0</code> 沿用上一属性名</li>
+    <li>对 <code>media*</code>、<code>PageSize</code>、<code>resolution</code>、<code>document-format</code>、
+        <code>orientation</code>、<code>print-quality</code>、<code>margin</code> 附可读值；其余只记属性名</li>
+    <li>整个请求无任何 <code>media*</code> 属性时以 <code>NO_MEDIA_ATTR</code> 结尾；结果与属性名均做 JSON 安全清洗</li>
+    <li>两个捕获点：<b>chunked</b> 在 <code>decode_chunked()</code> 的 <code>acc</code> 缓冲（传 <code>aligned, d</code>）；
+        <b>非 chunked</b> 在请求主流程（传 <code>ipp, ipp_len</code>）</li>
+    <li><code>/status</code> 新增 <code>ipp_job_attrs</code>；JSON 缓冲 4096 → 6144，避免长 <code>mdns_q</code> 叠加时截断</li>
+  </ul></div>
+  <div class="box"><h4>边界与结论（R10 已完成）</h4><ul>
+    <li><b>不参与任何打印/渲染决策</b>：不触碰 PWG→PCL3GUI 转换、A4 锁定、能力应答与 USB 自愈</li>
+    <li><code>ipp_job_attrs</code> 只保留<b>最近一次</b> Print-Job 的属性，多客户端并发时存在覆盖，属诊断可接受；现场用轮询脚本逐次留痕</li>
+    <li><b>R10 已查实</b>：WPS 在 IPP 层<b>确实声明了 A4</b>，但与 Letter 光栅并存于同一作业；详见下方「R10 现场查实结论」</li>
+    <li>回退：用 <code>release/ESP32Print_V1.2.1/</code> 三段 bin 按相同偏移重烧（app <code>0xeddd0</code>）</li>
+  </ul></div>
+</div>
+<h4>验收（ALL PASS · 0 项失败）</h4>
+<table>
+<tr><th style="width:210px">项目</th><th>结果</th></tr>
+<tr><td>编译 / 烧录</td><td>IDF 5.4 <code>EXIT_CODE=0</code> 且无 warning/error；app <code>0xee170</code>／975,216 B（比 V1.2.1 大 928 B）、SHA256 <code>147dc544…</code>；COM4 <code>Hash of data verified</code></td></tr>
+<tr><td><b>属性捕获决定性验收</b></td><td><code>verify_v122_job_attrs.py</code> ALL PASS：A 非 chunked + <code>media=iso_a4_210x297mm</code>、B 非 chunked + <code>media=na_letter_8.5x11in</code>、C 无 media → <code>NO_MEDIA_ATTR</code>、<b>D chunked + A4 media</b> 四种情形全部正确捕获，且作业均被桥正常接收</td></tr>
+<tr><td>功能回归</td><td><code>verify_v122_regression.py</code> ALL PASS：A 能力应答 13 项、B V1.0 三基准逐字节一致 + V1.1 八组规格、C A4 锁定、D 现场开关恢复默认</td></tr>
+<tr><td>USB 自愈回归</td><td><code>verify_v122_usb_recovery.py</code> ALL PASS：<code>/busreset</code> 后 <b>2 秒</b>恢复 3 个设备含 <code>03F0:E111</code>，<code>/wake ok:true</code></td></tr>
+<tr><td>现场状态</td><td><code>fw_ver="ESP32Print V1.2.2"</code>、<code>sim=false</code>、<code>a4_lock=1</code>、<code>media_ext=0</code>、<code>sta_ip=192.168.0.102</code>、打印机在线</td></tr>
+</table>
+
+<h4>R10 现场查实结论 · WPS 到底有没有在 IPP 里声明 A4（2026-11-08 16:07，零耗纸）</h4>
+<p><b>结论：有，而且和 Letter 光栅出现在同一份作业里。</b>WPS 自动发现条目的 <code>seq=20</code> 状态同时包含
+<code>ipp_job_attrs</code> 里的 <code>media-col=x-dimension | media-col=..R. | media-col=y-dimension | media-col=..t.</code>，
+以及 <code>hdr=OK:base=4,W=2550,H=3300,dpi=300</code> / <code>v11:paper=612x792pt</code> 的 Letter 光栅。
+按 RFC 8010，<code>x-dimension/y-dimension</code> 是 4 字节大端整数、单位 1/100 mm；固件把值字节按可打印字符显示，
+<code>21000=0x00005208 → ..R.</code>、<code>29700=0x00007404 → ..t.</code>，正是 ISO A4。
+<b>所以 A4→Letter 的转换发生在客户端的光栅渲染层，不在传输过程、也不在桥</b> —— 更正此前「该条目压根没把纸型带进 IPP 流程」的推断。
+<span class="tag y">2026-11-08 20:20 归因更正</span> 本节写于 16:07，当时推断为「系统打印服务 <code>PrinterInfo</code> 缓存 <code>MediaSize=Letter</code>」；
+后续 A/B 对照与三组反证已证伪：Letter 来自 <b>WPS 自研直连打印栈</b>按内置默认硬选画布，与任何缓存无关。硬事实（IPP 声明 A4、页头 Letter）不变，最终结论见 <b>6.8</b>。</p>
+<table>
+<tr><th style="width:210px">证据</th><th>实测</th></tr>
+<tr><td><b>决定性对照实验</b></td><td><code>r10_mediacol_probe.py</code> ALL PASS（0 失败）：<b>P1</b> IPP <code>media-col=A4(21000×29700)</code> + PWG 页头 <code>612×792pt</code> → 固件读出 <code>..R./..t.</code> 且 <code>v11:paper=612x792pt</code>（完全复现 WPS）；<b>P2</b> IPP <code>media-col=Letter(21590×27940)</code> + PWG 页头 <code>595×842pt</code> → 读出 <code>..TV/..m$</code> 且 <code>v11:paper=595x842pt</code>。证明值指纹映射无误，且<b>桥按 PWG 页头判纸型、忽略 IPP media-col</b>。</td></tr>
+<tr><td>基线反证</td><td><code>r10_capture.jsonl</code> BASELINE <code>seq=17</code>（Mopria 路径）是 <code>NO_MEDIA_ATTR</code>、IPP 层未声明任何纸型，却生成 <code>W=2480,H=3507</code> 的 <b>A4</b> 光栅。有 A4 声明的发了 Letter、没声明的反而发了 A4 —— <b>IPP media 声明与光栅尺寸无因果关系</b>，决定画布的是客户端自身的渲染实现（<b>2026-11-08 定案：非缓存，见 6.8</b>）。</td></tr>
+<tr><td>桥侧能力边界</td><td>桥按 PWG 页头判纸型，且 <code>a4_lock=1</code> 已把输出纸型码兜底为 <code>ESC&amp;l26A</code>（<code>code=26</code>）。即便桥改读 <code>media-col</code>，也只能改纸型码，<b>无法把已按 Letter 画布渲染的像素重排成 A4 版式</b>，故不建议再为此改固件。</td></tr>
+<tr><td>证据边界</td><td><code>ipp_job_attrs</code> 只保留最近一次 Print-Job，轮询采样时与 <code>ipp_last_job.extra</code> 可能不同步（seq=19/20 的 <code>extra</code> 为两段诊断串拼接），不逐条绑定某次属性到某条目；但「存在 A4 media-col 声明」与「存在 Letter 光栅」各自是独立硬事实，且同一份 <code>seq=20</code> 状态里两者并存，结论不受影响。</td></tr>
+<tr><td>现场恢复</td><td><code>sim=false</code> 已关回；<code>a4_lock=1</code> / <code>media_ext=0</code> / <code>prnid=0</code> 均未改动，打印机在线、3 个 USB 设备、<code>pending=0</code>。</td></tr>
+</table>
+<p class="note w"><b>根治路径已更正（2026-11-08 20:20，见 6.8）</b>：本节原建议「系统打印服务层删除条目并清缓存后重加」——<b>实测无效</b>。正确做法是<b>换打印通道</b>：WPS 里走「更多打印方式 → 系统打印服务」并把纸张选成 ISO A4，或直接用 Mopria 手填 <code>ipp://esp32-printer.local:631/ipp/print</code>；WPS 应用层改纸张、刷新缓存、卸载重装、桥冷启动均无效。
+取证产物：<code>r10_capture.py</code> / <code>r10_capture.jsonl</code> / <code>r10_status_before_probe.json</code> /
+<code>r10_mediacol_probe.py</code> / <code>r10_mediacol_probe.log</code>。</p>
+
+<p class="note"><b>发布目录：</b><code>release/ESP32Print_V1.2.2/</code>，含 <code>manifest.json</code>、三段 bin、
+<code>build_v122.log</code> / <code>flash_v122.log</code>、三个验收脚本及日志。</p>
+
+<h3 id="s68">6.8 纸型问题最终定案与项目收尾（2026-11-08 20:20）</h3>
+<p class="note g"><b>定案：</b>同一固件、同一桥、同一台打印机、同一运行时，仅打印通道不同，就能在「标准 A4 光栅」与「Letter 光栅」之间切换。Letter 来自 <b>WPS 自研直连打印栈</b>按内置默认硬选画布，且该栈从不向桥请求任何纸张能力；与应用缓存、打印机条目、桥状态残留、桥能力声明均无关。<b>桥侧清白，不再为此改固件、清缓存或刷版本。</b></p>
+
+<h4>决定性 A/B 对照（相邻两作业，均 <code>sim=false</code> 实体出纸）</h4>
+<table>
+<tr><th style="width:150px">项</th><th>seq=1 · 系统打印栈 / Mopria</th><th>seq=2 · WPS 自动发现直连</th></tr>
+<tr><td>PWG 页头</td><td><b><code>W=2480,H=3507</code></b> / <code>595×842pt</code> <span class="tag g">A4</span></td><td><code>W=2550,H=3300</code> / <code>612×792pt</code> <span class="tag r">Letter</span></td></tr>
+<tr><td>IPP 传输</td><td>IPP/2.0 <code>0200</code>、<code>exp=1</code>、<code>chunked=1</code>（<code>chunks=32</code>）</td><td>IPP/1.1 <code>0101</code>、<code>cl=56202</code>、<code>exp=0</code>、<code>chunked=0</code></td></tr>
+<tr><td><code>ipp_req</code></td><td><code>media-default / media-supported / media-ready / media-col-ready</code></td><td>8 个纯状态字段，<b>无任何 <code>media-*</code></b></td></tr>
+<tr><td><code>ipp_job_attrs</code></td><td><code>media-type=stationery</code> + A4 <code>media-col</code>，无 margin</td><td>四边 margin + <code>print-scaling</code> + <code>copies</code></td></tr>
+<tr><td>桥几何</td><td><b>无 <code>v11:*</code>，零干预</b>（不缩放、不补白、不定位，走 V1.0 原路径）</td><td><code>v11:paper=612x792pt,code=26,pad=208</code> 强转补白</td></tr>
+<tr><td><code>out_bytes</code></td><td>198,816</td><td>150,312</td></tr>
+</table>
+<p><code>printed_total</code> 198,816 → 349,128 精确累加（198,816 + 150,312），<code>seq</code> 1→2、<code>mdns_u</code> 1→2、<code>usb_scan_count</code> 12→318 单调递增 —— <b>中间未重启</b>，两次都真实出纸。重启、模拟模式、固件版本、设备状态、缓存残留这些替代解释被同一运行时排除。</p>
+
+<h4>排除性证据链</h4>
+<table>
+<tr><th style="width:190px">验证动作</th><th>结果 / 排除的假设</th></tr>
+<tr><td>卸载重装 WPS</td><td>重新发现、6 次 <code>Get-Printer-Attributes</code> 后仍是 <code>2550×3300</code>，作业体量逐字节相同 → 排除应用缓存</td></tr>
+<tr><td>删除 / 重新连接打印机条目</td><td><code>mdns_q</code> 出现 <code>_ipp._tcp.local</code> 等发现查询，仍为 Letter → 排除条目缓存</td></tr>
+<tr><td>桥冷启动（硬复位）</td><td>全部运行时计数器归零后重新协商，Letter 作业逐字节重现 → 排除桥侧状态残留</td></tr>
+<tr><td>源码核对能力应答</td><td><code>media_ext=0</code> 时 <code>media-default / media-supported / media-size-supported / media-col-default</code> <b>全部且仅有 A4</b>；桥也实测响应过 Mopria 的 <code>media-*</code> 查询 → 排除桥漏发 Letter</td></tr>
+<tr><td>WPS「实际页面大小 / 适应打印边距」对照</td><td>两次 <code>W/H</code>、<code>v11:range</code>、<code>pad</code> 完全相同，仅光栅字节数与行命令数变化 → 该选项只改像素分布，不改画布</td></tr>
+<tr><td>外部资料</td><td><a style="color:var(--accent)" href="https://www.wps.com/office-quick-solution/pdf-troubleshooting/how-to-change-default-paper-size-to-a4-in-adobe-acrobat-for-android">WPS 官方 FAQ</a> 承认 Android 打印服务常按区域默认 Letter 且无全局默认、须在打印属性手选 A4；<a style="color:var(--accent)" href="https://bbs.wps.cn/topic/38327">WPS 社区 38327</a> 称「添加打印机」仅支持系统打印服务与两款小米机型；<a style="color:var(--accent)" href="https://android.googlesource.com/platform/frameworks/base/+/refs/heads/master/core/java/android/print/PrintAttributes.java">AOSP PrintAttributes.java</a> 源码无 locale 选默认纸张逻辑（<code>mMediaSize=null</code>）；<a style="color:var(--accent)" href="https://pwg.org/archives/ipp/2020/020707.html">PWG 邮件列表</a> Michael Sweet 建议页头应与作业属性一致。WPS 直连栈不开源，其内部实现属<b>高置信推断</b>，非官方结论</td></tr>
+</table>
+
+<h4>归档归因更正（旧表述以本节为准）</h4>
+<ul>
+  <li>4.5 / 4.6 / 6.5 / 6.7-R10 中「客户端缓存了 Letter」「系统打印服务 <code>PrinterInfo</code> 缓存 <code>MediaSize=Letter</code>」「删掉重加 / 清缓存可根治」——<b>已证伪</b>。正确归因是 WPS 自研直连栈的渲染决策，与任何缓存无关。</li>
+  <li>6.5 中「补 <code>media-col-default</code> 对添加打印机时是推测性修复」——<b>已证实对 WPS 直连栈无效但无害</b>：该栈从不请求纸张能力，桥发全 A4 也送不进去；Mopria 会请求并采纳。声明保持现状即可。</li>
+  <li>R10 查实的硬事实不变：<b>同一 WPS 作业里 IPP <code>media-col</code> 声明 ISO A4，PWG 页头却是 Letter</b>，属客户端实现不自洽；桥按 PWG 页头判纸型是业界惯例。</li>
+</ul>
+
+<h4>日常使用规范（收尾后照此执行）</h4>
+<div class="grid2">
+  <div class="box"><h4>推荐路径</h4><ul>
+    <li>WPS：工具 → 文件 → 打印 → <b>更多打印方式 → 系统打印服务</b> → 纸张选 <b>ISO A4</b></li>
+    <li>或直接用 Mopria / 系统打印服务，手填 <code>ipp://esp32-printer.local:631/ipp/print</code></li>
+    <li>电脑端走 RAW 9100 + HP 驱动，DEVMODE <code>dmPaperSize=A4</code>，不受本问题影响</li>
+    <li>WPS 自动发现那条直连条目保持现状，<b>不必再清缓存、删条目或卸载重装</b></li>
+  </ul></div>
+  <div class="box"><h4>通道速查 / 零耗纸判据</h4><ul>
+    <li><code>chunked=1 + exp=1 + IPP/2.0 + ipp_req 含 media-*</code> → <b>A4</b></li>
+    <li><code>cl=具体值 + exp=0 + IPP/1.1 + ipp_req 只有状态字段</code> → <b>Letter</b></li>
+    <li>验收看 <code>W=2480,H=3508</code> / <code>595x842pt</code> 为 A4；<code>W=2550,H=3300</code> 即 Letter</li>
+    <li>零耗纸：<code>/sim?on=1</code> 打一页看 <code>/status</code>，<b>收尾务必 <code>/sim?on=0</code></b></li>
+  </ul></div>
+</div>
+
+<h4>遗留可选项（均不影响当前可用性）</h4>
+<table>
+<tr><th style="width:230px">项</th><th>收益 / 成本</th><th style="width:80px">优先级</th></tr>
+<tr><td>两张实体纸并排目视</td><td>seq=1 应四边约 10 mm 均匀；seq=2 应回到 24/32/30/18 mm 且内容偏小。零成本，完成最后一道验收</td><td><span class="tag g">建议</span></td></tr>
+<tr><td>路由器按桥 MAC 做 DHCP 地址保留</td><td>根治 STA IP 漂移（<code>.104 → .102</code>），手填 IP 条目与 Windows 直连不再失效；只改路由器、不动固件。<b>桥 MAC（20:20 本机 <code>arp -a 192.168.0.102</code> 实测）：<code>d4-05-92-79-ae-20</code></b>，在路由器 DHCP 静态分配里把它绑到 <code>192.168.0.102</code></td><td><span class="tag g">建议</span></td></tr>
+<tr><td>向 WPS 官方社区反馈客户端缺陷</td><td>附 <code>ipp_job_attrs</code>=A4 与 PWG 页头=Letter 的矛盾证据 + PWG「页头应与作业属性一致」；只有 WPS 能修，成本极低</td><td><span class="tag b">可选</span></td></tr>
+<tr><td>一页日常打印操作卡 <span class="tag g">已完成</span></td><td>已交付 <code>ESP32Print_日常打印操作卡.html</code> / <code>.pdf</code>（A4 单页），含正确通道、状态自检、纸面判据、故障速查与禁止事项，可直接打印贴机或转发他人</td><td><span class="tag g">已交付</span></td></tr>
+<tr><td><code>print-scaling</code> 加入诊断取值白名单 / <code>/status</code> 增 <code>paper=A4|Letter</code></td><td>纯诊断便利；需改固件、重烧、跑回归，收尾阶段性价比低</td><td><span class="tag y">低</span></td></tr>
+<tr><td>长稳观察：多页连续打印、断电重启后 USB 自愈</td><td>V1.2.1 自愈已有决定性对照，长稳数据可补信心；耗纸耗时</td><td><span class="tag y">低</span></td></tr>
+<tr><td>AP 备用管理通道（USB WiFi）</td><td>已评估、未启用，保留为应急方案，不改主网卡与路由表</td><td><span class="tag y">低</span></td></tr>
+</table>
+<p class="note w"><b>明确不做：</b>再清缓存 / 删条目 / 卸载重装 / 桥冷启动；改桥按 IPP <code>media-col</code> 判纸（只能省补白，恢复不了 A4 版式）；用 <code>Validate-Job</code> 拒绝不自洽作业（WPS 会直接报错）；为纸型问题改系统区域语言（未经实测）。以上均已由实测或源码排除。</p>
+
+<h4>收尾时现场状态（<code>/status</code> 20:20 复核）</h4>
+<div class="kv">
+  <div>fw_ver <b>ESP32Print V1.2.2</b></div>
+  <div>sim <b>false</b></div>
+  <div>a4_lock <b>1</b></div>
+  <div>media_ext <b>0</b></div>
+  <div>prnid <b>0</b></div>
+  <div>printer_connected <b>true</b></div>
+  <div>sta_ip <b>192.168.0.102</b></div>
+  <div>pending <b>0</b></div>
+  <div>bus_pwr_fail / err <b>0 / 0</b></div>
+  <div>offline_resets <b>0</b></div>
+  <div>usb_dev_list <b>含 03F0:E111P</b></div>
+  <div>printed_total <b>349,128</b>（seq=1 + seq=2）</div>
+</div>
+
+</section>
+
+<footer>ESP32Print 项目归档 · V1.0 冻结 / V1.1 / V1.2 发布均于 2026-11-07 · V1.2.1 / V1.2.2 发布于 2026-11-08 · 纸型问题最终定案与收尾 2026-11-08 20:20（6.8）· 本文件为嵌入式联调项目归档，不涉及投资内容</footer>
+</div>
+</body>
+</html>

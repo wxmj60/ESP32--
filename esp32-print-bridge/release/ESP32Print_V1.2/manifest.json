@@ -1,0 +1,44 @@
+{
+  "product": "ESP32Print",
+  "version": "V1.2",
+  "fw_ver": "ESP32Print V1.2",
+  "built_at": "2026-11-07 22:43 +08:00",
+  "baseline": "ESP32Print V1.1 (release/ESP32Print_V1.1/manifest.json)",
+  "target": {
+    "chip": "ESP32-S3",
+    "idf": "ESP-IDF 5.4",
+    "flash_size": "16MB",
+    "port": "COM4"
+  },
+  "flash_layout": [
+    { "offset": "0x0",     "file": "bootloader.bin",           "sha256": "4dfb662081f6c53514fc6ec1024d100090ec4f6b6b7ef07f97bd03ced8552a77" },
+    { "offset": "0x8000",  "file": "partition-table.bin",      "sha256": "89f5b94d4a5badc5484716244054c790a91472fd9e268cfbf50406a6bc891073" },
+    { "offset": "0x10000", "file": "esp32_s3_print_bridge.bin", "sha256": "ba1d80640ae47b7ad072e0e6b0ade88e36ff036cee3515d595baeb4dd5fa2625" }
+  ],
+  "app_size_bytes": 973040,
+  "app_size_hex": "0xed8f0",
+  "feature": "桥侧修复 A4 渲染错配：① 补 media-col-default 嵌套集合 + 1284 ID PAPER:A4，让客户端添加打印机时不再按地区回退 Letter；② 新增 A4 锁定（默认开），非 A4 输入也按 A4 打印范围输出 ESC&l26A",
+  "runtime_switches": {
+    "/paper?lock=0|1": "V1.2 新增。A4 锁定，默认 1（非 A4 输入强制按 A4 几何输出）；置 0 恢复 V1.1 按输入纸型自适应，供换 Letter/A5 纸或跑基准回归",
+    "/paper?mode=0|1": "默认 0 = 纯 A4 / 300dpi 能力声明；置 1 额外声明 Letter / Legal / A5 与 600dpi，客户端需重新添加打印机",
+    "/paper?mode=0&lock=1": "默认值，两个键可同时使用、互不干扰；不带参数等价于查询当前状态",
+    "/pwgmode?mode=0|1": "PWG 行解码语义（0=RFC 规范，默认）",
+    "/pcly?mode=0|1|2": "空白行推进模式（0=安全小 Y，默认）",
+    "/sim?on=0|1": "模拟打印（不耗纸）",
+    "/prnid?mode=0|1": "对外身份模式"
+  },
+  "verification": {
+    "strict_ipp": "PARSE_OK 107 项（media_ext=0）/ 124 项（media_ext=1）；media-col-default 嵌套集合含 A4 21000x29700 且 media-size-name=iso_a4_210x297mm；1284 ID 含 PAPER:A4；默认态不含 na_letter",
+    "v10_baseline_byte_identical": [
+      "a4_300_8bpp 109791 B sha256 b8dd4f349952...",
+      "letter_300_8bpp 116046 B sha256 50f4686b7b9b...",
+      "a4_300_1bpp 2924 B sha256 5a34920c7cb4..."
+    ],
+    "v11_new_specs": "8 组全部打印范围吻合纸面 600dpi 几何（lock=0 下运行，证明旧语义未破坏）",
+    "a4_lock_decisive": "同一份 Letter(612x792pt / 2550x3300@300dpi) 作业：lock=1 输出 ESC&l26A + *r4958S + v11:paper=612x792pt,code=26,px=4958x7017,pad=208，&l2A 计数 0；A4 作业在 lock=1 与 lock=0 下 /lastout 逐字节相同",
+    "real_print": "Letter 规格带 10mm 边框测试页实体出纸 1 张；convert=OK rows=3300/3300、out_bytes=173998、USB 写出增量精确 173998、pending=0、页头 ESC&l26A + *r4958S",
+    "regression_script": "verify_v12_regression.py（ALL PASS，0 项失败；全程 /sim 零耗纸）"
+  },
+  "known_limit": "客户端把 A4 源页缩到约 82%~87% 塞进 Letter 光栅发生在手机渲染阶段，桥无法无损还原该缩放。A4 锁定消除的是 Letter 页头打在 A4 纸上的超宽裁切、走纸长度错配与不对称留白；要让内容恢复 1:1，仍需客户端发出 A4 光栅（删除重加打印机后验证）。",
+  "rollback": "用 release/ESP32Print_V1.1/ 中三个 .bin，按相同 flash_layout 重新烧录（V1.1 app 0xed520）；或 release/ESP32Print_V1.0/ 回退到最初基线。"
+}

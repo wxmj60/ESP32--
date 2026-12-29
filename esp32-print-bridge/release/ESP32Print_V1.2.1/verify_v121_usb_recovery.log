@@ -1,0 +1,24 @@
+HOST=192.168.0.102
+初始: fw_ver=ESP32Print V1.2.1 printer=True usb_devices=3 list=35D6:2510N,0BDA:8153N,03F0:E111P bus_reset=0
+  PASS   固件版本为 V1.2.1                                       ESP32Print V1.2.1
+  PASS   /status 含新增字段 bus_pwr_fail                         0
+  PASS   /status 含新增字段 bus_pwr_err                          0
+  PASS   /status 含新增字段 offline_resets                       0
+
+--- 触发 /busreset ---
+{"ok":true,"err":0,"bus_reset_count":0,"hint":"root port 已请求断电重上电，2~5 秒内查看 /status 的 printer_connected"}
+恢复耗时: 2 秒
+最终: printer=True usb_devices=3 list=35D6:2510N,0BDA:8153N,03F0:E111P bus_reset=1 bus_pwr_fail=0 bus_pwr_err=0 offline_resets=0
+
+  PASS   busreset 后打印机自动重新枚举                                2 秒
+  PASS   printer_connected 恢复 true                          
+  PASS   USB 总线设备数恢复 >=3                                    3
+  PASS   清单含打印机 03F0:E111                                   
+  PASS   bus_reset 计数递增                                     0 -> 1
+  PASS   POWER_ON 未失败（bus_pwr_fail 不增）                      0 -> 0
+  PASS   bus_pwr_err 为 0                                    0
+  PASS   未触发掉线自愈兜底（一次电源循环即恢复）                               0 -> 0
+  /wake -> {"ok":true,"err":0}
+  PASS   /wake bulk OUT 可用                                  {"ok":true,"err":0}
+
+结果: ALL PASS（0 项失败）

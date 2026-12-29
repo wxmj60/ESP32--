@@ -1,0 +1,49 @@
+HOST=192.168.0.102 fw_ver=ESP32Print V1.2.1 media_ext=0 a4_lock=1 printer=True sim=False
+  PASS   固件版本为 V1.2.1                                         ESP32Print V1.2.1
+  PASS   A4 锁定默认开启                                            a4_lock=1
+
+=== A 能力应答（严格 RFC 8010 解析） ===
+  PASS   media_ext=0 应答严格解析                                   PARSE_OK 107 项
+  PASS   media_ext=0 属性项数                                     107 项（V1.1 基线 94/111）
+  PASS   media_ext=0 含 A4 21000x29700                         
+  PASS   media_ext=0 含 media-col-default                      
+  PASS   media_ext=0 media-size 嵌套集合闭合                        
+  PASS   media_ext=0 1284 ID 含 PAPER:A4                       MFG:ESP32;MDL:Print Bridge;CLS:PRINTER;DES:IPP Everywhere (PWG Raster)
+  PASS   默认态不声明 Letter                                        
+  PASS   media_ext=1 应答严格解析                                   PARSE_OK 124 项
+  PASS   media_ext=1 属性项数                                     124 项（V1.1 基线 94/111）
+  PASS   media_ext=1 含 A4 21000x29700                         
+  PASS   media_ext=1 含 media-col-default                      
+  PASS   media_ext=1 media-size 嵌套集合闭合                        
+  PASS   media_ext=1 1284 ID 含 PAPER:A4                       MFG:ESP32;MDL:Print Bridge;CLS:PRINTER;DES:IPP Everywhere (PWG Raster)
+
+=== B lock=0：V1.0 基准逐字节 + V1.1 八组规格 ===
+  PASS   A4 锁定已关闭                                             
+  PASS   V1.0 基准 a4_300_8bpp 逐字节一致                            out=109791 ref=109791 sha=b8dd4f349952
+  PASS   V1.0 基准 letter_300_8bpp 逐字节一致                        out=116046 ref=116046 sha=50f4686b7b9b
+  PASS   V1.0 基准 a4_300_1bpp 逐字节一致                            out=2924 ref=2924 sha=5a34920c7cb4
+  PASS   V1.1 新规格 a4_150dpi 打印范围                              &l26A *r4958S 期望4958 [自适应]
+  PASS   V1.1 新规格 a4_200dpi 打印范围                              &l26A *r4958S 期望4958 [自适应]
+  PASS   V1.1 新规格 a4_600dpi 打印范围                              &l26A *r4960S 期望4958 [原生铺满]
+  PASS   V1.1 新规格 a4_1200dpi 打印范围                             &l26A *r4958S 期望4958 [自适应]
+  PASS   V1.1 新规格 letter_600dpi 打印范围                          &l2A *r5100S 期望5100 [原生铺满]
+  PASS   V1.1 新规格 legal_300dpi 打印范围                           &l3A *r5100S 期望5100 [原生铺满]
+  PASS   V1.1 新规格 a5_300dpi 打印范围                              &l25A *r3496S 期望3500 [原生铺满]
+  PASS   V1.1 新规格 a4_300_small 打印范围                           &l26A *r4958S 期望4958 [自适应]
+
+=== C lock=1：Letter 输入强制 A4，A4 输入不变 ===
+  PASS   A4 锁定已开启                                             
+  PASS   Letter 作业输出 A4 页头 ESC&l26A                           count=1
+  PASS   Letter 页头 ESC&l2A 已消失                                
+  PASS   光栅宽按 A4 600dpi 几何                                    *r4958S（期望≈4958）
+  PASS   诊断串含 lock=1                                          
+  PASS   诊断串显示输入 Letter / 输出 A4                               http(cl=2572,chunked=0,expect100=0);via=direct631;mode=PWG;hdr=OK:base=4,W=2550,H=3300,bpp=8,bpl=2550,out=319,dpi=300;pwgmode=0,csz=1,comp=0;out=600dp
+  PASS   Letter 作业完整转换                                        
+  PASS   A4 作业在 lock=1 下逐字节不变                                 sha lock1=b8dd4f349952 lock0=b8dd4f349952
+
+=== D 现场恢复 ===
+  PASS   sim 已恢复 false                                        
+  PASS   现场开关恢复默认 mode=0 / lock=1                             media_ext=0 a4_lock=1
+  最终: fw_ver=ESP32Print V1.2.1 sta_ip=192.168.0.102 printer=True usb_scan_count=29 printed_total=1214801
+
+==== 结论：ALL PASS（0 项失败）====

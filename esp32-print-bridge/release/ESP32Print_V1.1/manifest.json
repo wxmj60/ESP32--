@@ -1,0 +1,47 @@
+{
+  "product": "ESP32Print",
+  "version": "V1.1",
+  "fw_ver": "ESP32Print V1.1",
+  "built_at": "2026-11-07 18:28 +08:00",
+  "baseline": "ESP32Print V1.0 (release/ESP32Print_V1.0/manifest.json)",
+  "target": {
+    "chip": "ESP32-S3",
+    "idf": "ESP-IDF 5.4",
+    "flash_size": "16MB",
+    "port": "COM4"
+  },
+  "flash_layout": [
+    { "offset": "0x0",     "file": "bootloader.bin",           "sha256": "4dfb662081f6c53514fc6ec1024d100090ec4f6b6b7ef07f97bd03ced8552a77" },
+    { "offset": "0x8000",  "file": "partition-table.bin",      "sha256": "89f5b94d4a5badc5484716244054c790a91472fd9e268cfbf50406a6bc891073" },
+    { "offset": "0x10000", "file": "esp32_s3_print_bridge.bin", "sha256": "13243889edf591f036ef7d2ee86c245f9b4422c94a2c685afa4f6fc25967bee2" }
+  ],
+  "app_size_bytes": 972064,
+  "app_size_hex": "0xed520",
+  "feature": "按客户端页头声明的纸张规格自动适应 600dpi 打印范围（有理数缩放 + 纸型查表 + 居中留白/裁剪）",
+  "runtime_switches": {
+    "/paper?mode=0": "默认。能力应答与 V1.0 完全相同：仅 A4 / 300dpi",
+    "/paper?mode=1": "额外声明 Letter / Legal / A5 与 600dpi；客户端需重新查询能力",
+    "/pwgmode?mode=0|1": "PWG 行解码语义（0=RFC 规范，默认）",
+    "/pcly?mode=0|1|2": "空白行推进模式（0=安全小 Y，默认）",
+    "/sim?on=0|1": "模拟打印（不耗纸）",
+    "/prnid?mode=0|1": "对外身份模式"
+  },
+  "verification": {
+    "baseline_byte_identical": [
+      "300dpi A4 8bpp 2480x3507 -> 109791 B",
+      "300dpi Letter 8bpp 2550x3300 -> 116046 B",
+      "300dpi A4 1bpp 2480x3507 -> 2924 B"
+    ],
+    "real_mopria_2page_job": {
+      "input_bytes": 1301198,
+      "out_bytes": 1165587,
+      "out_sha256": "21607662f5eba8e6831a19cdcaada2ebe619e3991ca2c05a66b952b74fd7837c",
+      "byte_identical_to_v10": true
+    },
+    "ipp_strict_parse": "PARSE_OK 94 项（media_ext=0）/ 111 项（media_ext=1）",
+    "audit": "0 项不合规 / 0 项补充建议",
+    "multipage": "1/3/5 页合成作业 PASS；实体 2 页出纸 PASS",
+    "new_specs": "150/200/600/1200dpi、Letter/Legal/A5、小图居中：8 组全部打印范围吻合纸面 600dpi 几何"
+  },
+  "rollback": "用 release/ESP32Print_V1.0/ 中三个 .bin，按相同 flash_layout 重新烧录；V1.0 无 fw_ver 字段。"
+}

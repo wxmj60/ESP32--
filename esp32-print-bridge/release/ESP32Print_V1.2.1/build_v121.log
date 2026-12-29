@@ -1,0 +1,127 @@
+﻿C:/Users/MJ/tools/python312/python.exe : WARNING: Python interpreter "C:\Users\MJ\tools\python312\python.exe" used to start idf.py is not from installed venv "C:/Users/MJ/.espressif/python_env/idf5.4_py3.12_env"
+所在位置 C:\Users\MJ\WorkBuddy\2026-10-28-22-23-01\esp32-s3-wifi-bt-print-bridge\build_now.ps1:14 字符: 1
++ C:/Users/MJ/tools/python312/python.exe "$env:IDF_PATH\tools\idf.py" b ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Python...5.4_py3.12_env":String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+C:\Users\MJ\esp-idf\tools\idf.py:368: DeprecationWarning: 'MultiCommand' is deprecated and will be removed in Click 9.0. Use 'Group' instead.
+  class CLI(click.MultiCommand):
+Executing action: all (aliases: build)
+Running ninja in directory C:\Users\MJ\WorkBuddy\2026-10-28-22-23-01\esp32-s3-wifi-bt-print-bridge\build
+Executing "ninja all"...
+[1/15] Performing build step for 'bootloader'
+
+[1/1] C:\WINDOWS\system32\cmd.exe /C "cd /D C:\Users\MJ\WorkBuddy\2026-10-28-22-23-01\esp32-s3-wifi-bt-print-bridge\build\bootloader\esp-idf\esptool_py && C:\Users\MJ\tools\python312\python.exe C:/Users/MJ/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 C:/Users/MJ/WorkBuddy/2026-10-28-22-23-01/esp32-s3-wifi-bt-print-bridge/build/bootloader/bootloader.bin"
+
+
+Bootloader binary size 0x5210 bytes. 0x2df0 bytes (36%) free.
+
+
+
+[2/15] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/print_bridge.c.obj
+
+[3/15] No install step for 'bootloader'
+
+[4/15] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/main.c.obj
+
+[5/15] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/usb_printer_host.c.obj
+
+C:/Users/MJ/WorkBuddy/2026-10-28-22-23-01/esp32-s3-wifi-bt-print-bridge/main/usb_printer_host.c: In function 'printer_open':
+C:/Users/MJ/WorkBuddy/2026-10-28-22-23-01/esp32-s3-wifi-bt-print-bridge/main/usb_printer_host.c:317:10: warning: variable 'have_desc' set but not used [-Wunused-but-set-variable]
+  317 |     bool have_desc = false;
+      |          ^~~~~~~~~
+C:/Users/MJ/WorkBuddy/2026-10-28-22-23-01/esp32-s3-wifi-bt-print-bridge/main/usb_printer_host.c: In function 'prn_pjl_query':
+C:/Users/MJ/WorkBuddy/2026-10-28-22-23-01/esp32-s3-wifi-bt-print-bridge/main/usb_printer_host.c:1164:15: warning: initialization discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1164 |     char *c = stristr_local(p, "CODE=");
+      |               ^~~~~~~~~~~~~
+C:/Users/MJ/WorkBuddy/2026-10-28-22-23-01/esp32-s3-wifi-bt-print-bridge/main/usb_printer_host.c: At top level:
+C:/Users/MJ/WorkBuddy/2026-10-28-22-23-01/esp32-s3-wifi-bt-print-bridge/main/usb_printer_host.c:1081:13: warning: 'read_string_desc' defined but not used [-Wunused-function]
+ 1081 | static void read_string_desc(uint8_t index, char *out, size_t out_len)
+      |             ^~~~~~~~~~~~~~~~
+C:/Users/MJ/WorkBuddy/2026-10-28-22-23-01/esp32-s3-wifi-bt-print-bridge/main/usb_printer_host.c:161:13: warning: 'scan_list_remove_addr' defined but not used [-Wunused-function]
+  161 | static void scan_list_remove_addr(uint8_t addr)
+      |             ^~~~~~~~~~~~~~~~~~~~~
+C:/Users/MJ/WorkBuddy/2026-10-28-22-23-01/esp32-s3-wifi-bt-print-bridge/main/usb_printer_host.c:142:17: warning: 's_pjl_last_ms' defined but not used [-Wunused-variable]
+
+  142 | static int64_t  s_pjl_last_ms = 0;
+
+      |                 ^~~~~~~~~~~~~
+
+[6/15] Completed 'bootloader'
+
+[7/15] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/printer_discovery.c.obj
+
+[8/15] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/net_print.c.obj
+
+[9/15] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/wsd_server.c.obj
+
+[10/15] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/ipp_server.c.obj
+
+[11/15] Linking C static library esp-idf\main\libmain.a
+
+[12/15] Generating ld/sections.ld
+
+NOTE: C:/Users/MJ/esp-idf/components/bt/host/nimble/Kconfig.in:500: BT_NIMBLE_MESH_PROVISIONER: 'default 0' is not a valid bool value (only 'y' and 'n' are allowed). Value is treated as 'n'.
+
+NOTE: C:/Users/MJ/esp-idf/components/fatfs/Kconfig:230: FATFS_PRINT_LLI: 'default 0' is not a valid bool value (only 'y' and 'n' are allowed). Value is treated as 'n'.
+
+NOTE: C:/Users/MJ/esp-idf/components/fatfs/Kconfig:235: FATFS_PRINT_FLOAT: 'default 0' is not a valid bool value (only 'y' and 'n' are allowed). Value is treated as 'n'.
+
+NOTE: C:/Users/MJ/esp-idf/components/bootloader/Kconfig.projbuild:441: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+
+NOTE: C:/Users/MJ/esp-idf/components/bootloader/Kconfig.projbuild:481: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+
+NOTE: C:/Users/MJ/esp-idf/components/bt/host/nimble/Kconfig.in:262: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+
+NOTE: C:/Users/MJ/esp-idf/components/esp_mm/Kconfig:20: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+
+NOTE: C:/Users/MJ/esp-idf/components/esp_system\./port/soc/esp32s3/Kconfig.memory:21: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+
+
+NOTE: C:/Users/MJ/esp-idf/components/openthread/Kconfig:69: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+
+
+[13/15] Linking CXX executable esp32_s3_print_bridge.elf
+
+[14/15] Generating binary image from built executable
+
+WARNING: Deprecated: Option '--flash_mode' is deprecated. Use '--flash-mode' instead.
+
+
+WARNING: Deprecated: Option '--flash_freq' is deprecated. Use '--flash-freq' instead.
+
+
+WARNING: Deprecated: Option '--flash_size' is deprecated. Use '--flash-size' instead.
+
+
+esptool v5.6.0
+
+
+Creating ESP32-S3 image...
+
+
+Merged 2 ELF sections.
+
+
+Successfully created ESP32-S3 image.
+
+
+Generated C:/Users/MJ/WorkBuddy/2026-10-28-22-23-01/esp32-s3-wifi-bt-print-bridge/build/esp32_s3_print_bridge.bin
+
+[15/15] C:\WINDOWS\system32\cmd.exe /C "cd /D C:\Users\MJ\WorkBuddy\2026-10-28-22-23-01\esp32-s3-wifi-bt-print-bridge\build\esp-idf\esptool_py && C:\Users\MJ\tools\python312\python.exe C:/Users/MJ/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app C:/Users/MJ/WorkBuddy/2026-10-28-22-23-01/esp32-s3-wifi-bt-print-bridge/build/partition_table/partition-table.bin C:/Users/MJ/WorkBuddy/2026-10-28-22-23-01/esp32-s3-wifi-bt-print-bridge/build/esp32_s3_print_bridge.bin"
+
+esp32_s3_print_bridge.bin binary size 0xeddd0 bytes. Smallest app partition is 0xfe0000 bytes. 0xef2230 bytes (94%) free.
+
+
+
+
+Project build complete. To flash, run:
+ idf.py flash
+or
+ idf.py -p PORT flash
+or
+ python -m esptool --chip esp32s3 -b 460800 --before default_reset --after hard_reset write_flash --flash_mode dio --flash_size 16MB --flash_freq 80m 0x0 build\bootloader\bootloader.bin 0x8000 build\partition_table\partition-table.bin 0x10000 build\esp32_s3_print_bridge.bin
+or from the "C:\Users\MJ\WorkBuddy\2026-10-28-22-23-01\esp32-s3-wifi-bt-print-bridge\build" directory
+ python -m esptool --chip esp32s3 -b 460800 --before default_reset --after hard_reset write_flash "@flash_args"
+

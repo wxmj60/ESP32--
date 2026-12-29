@@ -1,0 +1,62 @@
+menu "Board selection (USB Host 接线方式)"
+
+    choice
+        prompt "目标板型"
+        default BOARD_DUALTYPEC_OTG
+
+        config BOARD_DEVKITC1_V11
+            bool "ESP32-S3-DevKitC-1 v1.1 (N16R8, 外接 USB-A 母座作 Host)"
+            help
+                乐鑫官方双 Type-C 核心板：CH343 那颗 Type-C(GPIO43/44) 作
+                供电/烧录/串口日志；原生 USB(GPIO19/20) 经外接 USB-A 母座
+                作 Host，母座 VBUS 直接接板载 5V。本工程默认板型。
+
+        config BOARD_USB_OTG
+            bool "乐鑫 ESP32-S3-USB-OTG (板载 Host 母口)"
+            help
+                乐鑫官方自带独立 USB-HOST Type-A 母口：GPIO18 切 Host、
+                GPIO17 限流使能、GPIO12/13 选电源。几乎零改动即可接打印机。
+
+        config BOARD_DUALTYPEC_OTG
+            bool "ESP32-S3 双Type-C N16R8 (DevKitC-1 克隆, IN-OUT/USB-OTG 跳线作 Host)"
+            help
+                双 Type-C 的 ESP32-S3-N16R8 开发板(乐鑫官方 DevKitC-1 克隆)：
+                CH343 那颗 Type-C(GPIO43/44) 作供电/烧录/串口日志；原生 USB
+                (GPIO19/20) 接到另一颗丝印 Type-C(OTG 口)。板背有 IN-OUT / USB-OTG
+                焊盘跳线：短接 IN-OUT 把板载 5V 引到 OTG 口 VBUS(对外供电)，
+                短接 USB-OTG 启用该口 OTG 功能。因此本工程无需 GPIO 控 VBUS，
+                只关掉 USJ 把 GPIO19/20 释放给 Host 即可。DJ2130 用 Type-C->B 线
+                直连该 OTG 口，或经 USB Hub 接入。
+
+        config BOARD_GENERIC
+            bool "裸模组/其他 (GPIO19/20 直出 Host)"
+            help
+                裸 ESP32-S3 模组手工接线：GPIO19/20 直出，VBUS 外部 5V。
+    endchoice
+
+endmenu
+
+menu "USB Printer Host 配置"
+
+    config USB_HOST_VBUS_GPIO
+        int "VBUS 供电使能 GPIO 编号（-1 表示硬接 5V，推荐 DevKitC-1 做法）"
+        default 17 if BOARD_USB_OTG
+        default -1
+        range -1 48
+        help
+            若所用开发板需要 ESP32 输出一个 GPIO 来控制 USB 端口（或外部
+            电源开关/MOSFET）的 5V 供电，请填入对应 GPIO。
+            ESP32-S3-USB-OTG 板：填 17（LIMIT_EN，配合 GPIO18 切 Host 与
+            GPIO12/13 选电源）。
+            DevKitC-1 / 裸模组：若把 Host 口 VBUS 直接硬接到板载 5V，则保持 -1。
+
+    config STATUS_LED_GPIO
+        int "状态 LED GPIO（-1 禁用；接一个普通 LED+电阻到空闲 GPIO 即可）"
+        default -1
+        range -1 48
+        help
+            打印机已连接时常亮、未连接时熄灭。DevKitC-1 v1.1 板载 RGB(GPIO38)
+            为 WS2812 寻址灯，普通 GPIO 无法点亮，请外接普通 LED 到 GPIO2/10
+            等空闲脚并设置本项。
+
+endmenu

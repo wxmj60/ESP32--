@@ -1,0 +1,37 @@
+HOST=192.168.0.102  V1.2.2 job-attrs 专项验收
+初始: fw_ver=ESP32Print V1.2.2 sim=True a4_lock=1 printer=True
+  PASS   固件版本为 V1.2.2                                             ESP32Print V1.2.2
+  PASS   /status 含 ipp_job_attrs 字段                               
+  PASS   零耗纸模拟已开启（不出纸）                                            True
+
+--- A 非chunked + A4 media ---
+  HTTP : HTTP/1.1 200 OK
+  attrs: attributes-charset | attributes-natural-language | printer-uri | document-format=image/pwg-raster | media=iso_a4_210x297mm
+  PASS   捕获到 media=iso_a4_210x297mm                               attributes-charset | attributes-natural-language | printer-uri | document-format=image/pwg-raster | media=iso_a4_210x297mm
+  PASS   有 media 时不误报 NO_MEDIA_ATTR                               attributes-charset | attributes-natural-language | printer-uri | document-format=image/pwg-raster | media=iso_a4_210x297mm
+  PASS   作业已被桥正常接收                                                http(cl=1999,chunked=0,expect100=0);via=direct631;mode=PWG;end=cl_ok;batch=0/0;enq_wait=0;
+
+--- B 非chunked + Letter media ---
+  HTTP : HTTP/1.1 200 OK
+  attrs: attributes-charset | attributes-natural-language | printer-uri | document-format=image/pwg-raster | media=na_letter_8.5x11in
+  PASS   捕获到 media=na_letter_8.5x11in                             attributes-charset | attributes-natural-language | printer-uri | document-format=image/pwg-raster | media=na_letter_8.5x11in
+  PASS   有 media 时不误报 NO_MEDIA_ATTR                               attributes-charset | attributes-natural-language | printer-uri | document-format=image/pwg-raster | media=na_letter_8.5x11in
+  PASS   作业已被桥正常接收                                                http(cl=2001,chunked=0,expect100=0);via=direct631;mode=PWG;end=cl_ok;batch=0/0;enq_wait=0;
+
+--- C 非chunked + 无 media ---
+  HTTP : HTTP/1.1 200 OK
+  attrs: attributes-charset | attributes-natural-language | printer-uri | document-format=image/pwg-raster | NO_MEDIA_ATTR
+  PASS   捕获到 NO_MEDIA_ATTR                                        attributes-charset | attributes-natural-language | printer-uri | document-format=image/pwg-raster | NO_MEDIA_ATTR
+  PASS   无 media 属性时不含 media=                                     attributes-charset | attributes-natural-language | printer-uri | document-format=image/pwg-raster | NO_MEDIA_ATTR
+  PASS   作业已被桥正常接收                                                http(cl=1972,chunked=0,expect100=0);via=direct631;mode=PWG;end=cl_ok;batch=0/0;enq_wait=0;
+
+--- D chunked + A4 media ---
+  HTTP : HTTP/1.1 200 OK
+  attrs: attributes-charset | attributes-natural-language | printer-uri | document-format=image/pwg-raster | media=iso_a4_210x297mm
+  PASS   捕获到 media=iso_a4_210x297mm                               attributes-charset | attributes-natural-language | printer-uri | document-format=image/pwg-raster | media=iso_a4_210x297mm
+  PASS   有 media 时不误报 NO_MEDIA_ATTR                               attributes-charset | attributes-natural-language | printer-uri | document-format=image/pwg-raster | media=iso_a4_210x297mm
+  PASS   作业已被桥正常接收                                                http(cl=-1,chunked=1,expect100=0);via=direct631;mode=PWG;end=term,chunks=2;batch=0/0;enq_wait=0;
+
+================ 结果 ================
+FAILS = 0
+ALL PASS

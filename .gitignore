@@ -4,6 +4,8 @@
 .piolibdeps/
 *.elf
 *.bin
+!esp32-print-bridge/release/**/*.bin
+esp32-print-bridge/build/
 
 # IDE / OS
 .vscode/

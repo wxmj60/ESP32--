@@ -1,0 +1,66 @@
+{
+  "product": "ESP32Print",
+  "version": "V1.0",
+  "codename": "多页修复稳定版 / baseline",
+  "frozen_at": "2026-11-07 18:07 +08:00",
+  "device": "ESP32-S3 (16MB flash), USB Host -> HP DeskJet 2130 (03F0:E111, PCL3GUI)",
+  "status": "已验收定版 · 字节级冻结，不再修改",
+  "files": [
+    {
+      "name": "bootloader.bin",
+      "offset": "0x0",
+      "size": 21008,
+      "sha256": "4dfb662081f6c53514fc6ec1024d100090ec4f6b6b7ef07f97bd03ced8552a77"
+    },
+    {
+      "name": "partition-table.bin",
+      "offset": "0x8000",
+      "size": 3072,
+      "sha256": "89f5b94d4a5badc5484716244054c790a91472fd9e268cfbf50406a6bc891073"
+    },
+    {
+      "name": "esp32_s3_print_bridge.bin",
+      "offset": "0x10000",
+      "size": 969136,
+      "size_hex": "0xEC9B0",
+      "sha256": "86db55252fb9d5ec4f8df1c489c8455a079f42c10a721e6468433388355ed379"
+    }
+  ],
+  "build_evidence": {
+    "build_log": "build_mpage.log (UTF-16, BUILD_EXIT=0)",
+    "flash_log": "flash_mpage.log (UTF-16, FLASH_EXIT=0, Hash of data verified, Hard reset)",
+    "port": "COM4",
+    "toolchain": "ESP-IDF 5.4 / xtensa-esp32s3-elf esp-14.2.0_20241119 / Python 3.12"
+  },
+  "acceptance": [
+    "Android WPS 网络打印 A4 出纸正常（用户目检确认）",
+    "Mopria + Adobe Reader 可发现、可加入、可打印、可出多页（用户确认）",
+    "电脑 WPS 无线局域网打印正常",
+    "1 / 3 / 5 页合成 PWG 作业 PASS：pages=N、convert=OK、UEL 恰好 1 个",
+    "真实取证数据 2 页作业 captured=999792、pages=2、out_bytes=751339",
+    "严格 IPP 解析 PARSE_OK 共 94 项，集合 begCollection vlen=0、x-dimension=21000",
+    "audit_ipp_compat.py：USB 在线时 0 项不合规 / 0 项补充建议"
+  ],
+  "fixed_defaults": {
+    "network": "STA DHCP 被动 IP + SoftAP 常开 (192.168.4.1)",
+    "ble": "已禁用（规避 Bluedroid bootloop）",
+    "pwg_mode": 0,
+    "output_dpi": 600,
+    "capture_cap": "JOB 2MB / OUT 2MB (PSRAM)",
+    "max_uri_handlers": 40,
+    "prnid": 0,
+    "y_mode": 0,
+    "sim": false,
+    "PRN_MOPRIA_CERTIFIED": 0
+  },
+  "known_limits": [
+    "输出固定 600dpi；输入仅 1x / 2x 缩放，150dpi 只铺半页、1200dpi 溢出",
+    "纸型仅 A4(26) / Letter(2) 两档，按页宽 pt 粗判",
+    "IPP 能力声明仅 A4 + 300dpi + image/pwg-raster",
+    "页序不做逆序（面朝上出纸的物理堆叠，用户决定不改）",
+    "DJ2130 不回 @PJL，首页 PJL 恒显示未知/不支持，不影响打印",
+    "BLE 打印服务禁用；80 端口代理按 EOF 读会等超时，按 Content-Length 读正常"
+  ],
+  "rollback_command": "python -m esptool --chip esp32s3 --port COM4 -b 460800 --before default_reset --after hard_reset write_flash --flash-mode dio --flash-size 16MB --flash-freq 80m 0x0 bootloader.bin 0x8000 partition-table.bin 0x10000 esp32_s3_print_bridge.bin",
+  "next_version": "ESP32Print V1.1 — 按客户端发来的纸张规格自动适应打印范围"
+}
